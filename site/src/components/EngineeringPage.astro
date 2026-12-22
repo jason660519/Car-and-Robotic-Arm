@@ -7,10 +7,12 @@ import {
   CAMERA_MOUNTS,
   CASE_STUDIES,
   DRIVER_PORT_COMPARISON,
+  ENG_COPY,
   FUTURE_RESEARCH,
   MILESTONES,
   PROJECT_STATS,
   REPO_URL,
+  RESUME_URL,
 } from '../data/engineering';
 import { t, type Locale } from '../i18n/ui';
 
@@ -19,50 +21,43 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const zh = locale === 'zh';
 const tr = t(locale);
+const copy = ENG_COPY[locale];
+const rd = FUTURE_RESEARCH.copy[locale];
 const pcbDiagram = asset('assets/reference/nezha/pcb-board-layout-diagram.png');
 ---
 
 <main class="eng">
   <header class="eng-header">
-    <p class="eng-kicker">{zh ? '工程作品集' : 'Engineering Portfolio'}</p>
+    <p class="eng-kicker">{copy.kicker}</p>
     <h1>{tr('engineering.title')}</h1>
     <p class="eng-subtitle">{tr('engineering.subtitle')}</p>
 
     <div class="eng-stats">
       <div class="eng-stat">
         <strong>{PROJECT_STATS.pythonModules}</strong>
-        <span>{zh ? 'Python 模組' : 'Python modules'}</span>
+        <span>{copy.statModules}</span>
       </div>
       <div class="eng-stat">
         <strong>{PROJECT_STATS.pythonLoc}</strong>
-        <span>{zh ? '核心程式行數' : 'Core Python LOC'}</span>
+        <span>{copy.statLoc}</span>
       </div>
       <div class="eng-stat">
         <strong>{PROJECT_STATS.unitTests}</strong>
-        <span>{zh ? '離線單元測試' : 'Unit tests (pytest)'}</span>
+        <span>{copy.statTests}</span>
       </div>
       <div class="eng-stat">
         <strong>{PROJECT_STATS.hardwareLogs}</strong>
-        <span>{zh ? '實機驗證日誌' : 'Hardware logs'}</span>
+        <span>{copy.statLogs}</span>
       </div>
     </div>
   </header>
 
   <section id="driver-port" class="driver-port">
     <div class="section-head">
-      <p class="eng-kicker">{zh ? '代表性工程實作' : 'Signature Engineering Work'}</p>
-      <h2>
-        {zh
-          ? 'NeZha 驅動板：Arduino / STM32 / C51 移植至 Raspberry Pi 5 Python'
-          : 'NeZha Board: Arduino / STM32 / C51 -> Raspberry Pi 5 Python Port'}
-      </h2>
-      <p>
-        {zh
-          ? '原廠只提供單晶片 C/C++ bit-bang I2C 函式庫，沒有公開線通訊協議，差速控制函式也只有宣告沒有實作。本專案完整重建協議、改寫為 Linux 硬體 I2C 驅動，並以 FakeBus 驗證每一個位元組序列。'
-          : 'The vendor supplied only microcontroller bit-bang C/C++ SDKs with no wire-protocol specification and unimplemented differential-drive headers. I reconstructed the wire format, rewrote the driver on Linux hardware I2C in Python, and verified every transfer byte-for-byte with FakeBus tests.'}
-      </p>
+      <p class="eng-kicker">{copy.portKicker}</p>
+      <h2>{copy.portTitle}</h2>
+      <p>{copy.portBody}</p>
     </div>
 
     <div class="driver-port__grid">
@@ -70,9 +65,9 @@ const pcbDiagram = asset('assets/reference/nezha/pcb-board-layout-diagram.png');
         <table class="compare-table">
           <thead>
             <tr>
-              <th>{zh ? '面向' : 'Dimension'}</th>
-              <th>{zh ? '原廠 SDK（Arduino/STM32/C51）' : 'Vendor SDKs (Arduino/STM32/C51)'}</th>
-              <th>{zh ? 'CarBot（Raspberry Pi 5 Python）' : 'CarBot (Raspberry Pi 5 Python)'}</th>
+              <th>{copy.colDimension}</th>
+              <th>{copy.colVendor}</th>
+              <th>{copy.colCarbot}</th>
             </tr>
           </thead>
           <tbody>
@@ -89,15 +84,11 @@ const pcbDiagram = asset('assets/reference/nezha/pcb-board-layout-diagram.png');
       <figure class="driver-port__media">
         <Image
           src={pcbDiagram}
-          alt={zh ? 'Yourfun NeZha 總線驅動板 PCB 布局圖' : 'Yourfun NeZha bus driver board PCB layout diagram'}
+          alt={copy.pcbCaption}
           widths={[480, 760]}
           sizes="(max-width: 960px) 100vw, 36vw"
         />
-        <figcaption>
-          {zh
-            ? 'NeZha 驅動板布局（I2C 7-bit 位址 0x40，由原廠 8-bit 0x80 右移轉換）'
-            : 'NeZha board layout (7-bit I2C address 0x40, converted from vendor 8-bit 0x80)'}
-        </figcaption>
+        <figcaption>{copy.pcbCaption}</figcaption>
       </figure>
     </div>
 
@@ -112,13 +103,14 @@ const pcbDiagram = asset('assets/reference/nezha/pcb-board-layout-diagram.png');
 
   <section class="eng-section">
     <div class="section-head">
-      <p class="eng-kicker">{zh ? '深度技術案例' : 'Case Studies'}</p>
-      <h2>{zh ? '感知、定位與自主導航關鍵突破' : 'Perception, Localization & Navigation Deep-Dives'}</h2>
+      <p class="eng-kicker">{copy.casesKicker}</p>
+      <h2>{copy.casesTitle}</h2>
     </div>
 
     <div class="case-list">
       {CASE_STUDIES.map((cs, idx) => {
         const img = asset(cs.image);
+        const c = cs.copy[locale];
         return (
           <article class:list={['case-card', { 'is-reverse': idx % 2 === 1 }]} id={cs.id}>
             <div class="case-card__media">
@@ -130,12 +122,12 @@ const pcbDiagram = asset('assets/reference/nezha/pcb-board-layout-diagram.png');
               />
             </div>
             <div class="case-card__copy">
-              <p class="eng-kicker">{cs[locale].kicker}</p>
-              <h3>{cs[locale].title}</h3>
-              <p><strong>{zh ? '問題挑戰：' : 'Challenge: '}</strong>{cs[locale].challenge}</p>
-              <p><strong>{zh ? '工程解法：' : 'Solution: '}</strong>{cs[locale].solution}</p>
+              <p class="eng-kicker">{c.kicker}</p>
+              <h3>{c.title}</h3>
+              <p><strong>{copy.challengeLabel}</strong>{c.challenge}</p>
+              <p><strong>{copy.solutionLabel}</strong>{c.solution}</p>
               <ul class="case-metrics">
-                {cs[locale].metrics.map((m) => <li>{m}</li>)}
+                {c.metrics.map((m) => <li>{m}</li>)}
               </ul>
               <div class="link-row">
                 {cs.links.map((l) => (
@@ -151,15 +143,15 @@ const pcbDiagram = asset('assets/reference/nezha/pcb-board-layout-diagram.png');
 
   <section class="eng-section">
     <div class="section-head">
-      <p class="eng-kicker">{zh ? '軟體堆疊' : 'Software Stack'}</p>
-      <h2>{zh ? '四層式架構與測試隔離' : '4-Layer Architecture & Hardware Decoupling'}</h2>
+      <p class="eng-kicker">{copy.stackKicker}</p>
+      <h2>{copy.stackTitle}</h2>
     </div>
     <div class="layer-grid">
       {ARCHITECTURE_LAYERS.map((layer) => (
         <div class="layer-card">
           <span class="eng-kicker">{layer.tag}</span>
-          <h3>{layer[locale].title}</h3>
-          <p>{layer[locale].summary}</p>
+          <h3>{layer.copy[locale].title}</h3>
+          <p>{layer.copy[locale].summary}</p>
           <div class="mod-tags">
             {layer.modules.map((m) => <code>{m}</code>)}
           </div>
@@ -170,18 +162,18 @@ const pcbDiagram = asset('assets/reference/nezha/pcb-board-layout-diagram.png');
 
   <section class="eng-section">
     <div class="section-head">
-      <p class="eng-kicker">{zh ? '架構決策' : 'Architecture Decisions'}</p>
-      <h2>{zh ? '架構決策紀錄（ADRs）' : 'Architecture Decision Records (ADRs)'}</h2>
+      <p class="eng-kicker">{copy.adrKicker}</p>
+      <h2>{copy.adrTitle}</h2>
     </div>
     <div class="adr-grid">
       {ADR_SUMMARIES.map((adr) => (
         <a class="adr-card" href={adr.url} target="_blank" rel="noreferrer">
           <div class="adr-card__top">
             <span class="adr-id">{adr.id}</span>
-            <span class="adr-status">{adr[locale].status}</span>
+            <span class="adr-status">{adr.copy[locale].status}</span>
           </div>
-          <h3>{adr[locale].title}</h3>
-          <p>{adr[locale].decision}</p>
+          <h3>{adr.copy[locale].title}</h3>
+          <p>{adr.copy[locale].decision}</p>
         </a>
       ))}
     </div>
@@ -189,16 +181,16 @@ const pcbDiagram = asset('assets/reference/nezha/pcb-board-layout-diagram.png');
 
   <section class="eng-section">
     <div class="section-head">
-      <p class="eng-kicker">{zh ? '驗證歷程' : 'Verification History'}</p>
-      <h2>{zh ? '實機驗證里程碑' : 'Hardware Verification Timeline'}</h2>
+      <p class="eng-kicker">{copy.timelineKicker}</p>
+      <h2>{copy.timelineTitle}</h2>
     </div>
     <div class="timeline">
       {MILESTONES.map((ms) => (
         <div class="timeline-item">
           <span class="timeline-date">{ms.date}</span>
           <div>
-            <h3>{ms[locale].title}</h3>
-            <p>{ms[locale].detail}</p>
+            <h3>{ms.copy[locale].title}</h3>
+            <p>{ms.copy[locale].detail}</p>
           </div>
         </div>
       ))}
@@ -207,21 +199,21 @@ const pcbDiagram = asset('assets/reference/nezha/pcb-board-layout-diagram.png');
 
   <section class="eng-section">
     <div class="section-head">
-      <p class="eng-kicker">{zh ? '機構幾何' : 'Mechanical Geometry'}</p>
-      <h2>{zh ? '雙模式相機安裝與底盤參考' : 'Camera Mount Geometry & Chassis Reference'}</h2>
+      <p class="eng-kicker">{copy.mountsKicker}</p>
+      <h2>{copy.mountsTitle}</h2>
     </div>
     <div class="mount-grid">
       {CAMERA_MOUNTS.map((mount) => (
         <figure class="mount-card">
           <Image
             src={asset(mount.image)}
-            alt={mount[locale].label}
+            alt={mount.copy[locale].label}
             widths={[420, 680]}
             sizes="(max-width: 900px) 100vw, 31vw"
           />
           <figcaption>
-            <strong>{mount[locale].label}</strong>
-            <span>{mount[locale].detail}</span>
+            <strong>{mount.copy[locale].label}</strong>
+            <span>{mount.copy[locale].detail}</span>
           </figcaption>
         </figure>
       ))}
@@ -230,12 +222,12 @@ const pcbDiagram = asset('assets/reference/nezha/pcb-board-layout-diagram.png');
 
   <section id="future-rd" class="eng-section future-rd">
     <div class="section-head">
-      <p class="eng-kicker">{FUTURE_RESEARCH[locale].kicker}</p>
-      <h2>{FUTURE_RESEARCH[locale].title}</h2>
-      <p>{FUTURE_RESEARCH[locale].summary}</p>
+      <p class="eng-kicker">{rd.kicker}</p>
+      <h2>{rd.title}</h2>
+      <p>{rd.summary}</p>
     </div>
     <div class="rd-grid">
-      {FUTURE_RESEARCH[locale].cards.map((card) => (
+      {rd.cards.map((card) => (
         <article class="rd-card">
           <span class="eng-kicker">{card.label}</span>
           <h3>{card.title}</h3>
@@ -243,13 +235,16 @@ const pcbDiagram = asset('assets/reference/nezha/pcb-board-layout-diagram.png');
         </article>
       ))}
     </div>
-    <p class="rd-open-to-work">{FUTURE_RESEARCH[locale].openToWork}</p>
+    <p class="rd-open-to-work">{rd.openToWork}</p>
     <div class="link-row">
+      <a href={RESUME_URL} target="_blank" rel="noreferrer">
+        {tr('nav.resume')}
+      </a>
       <a href={FUTURE_RESEARCH.profileUrl} target="_blank" rel="noreferrer">
-        {zh ? 'GitHub 個人頁面（聯繫合作）' : 'GitHub Profile (Collaboration)'}
+        {copy.profileLink}
       </a>
       <a href={REPO_URL} target="_blank" rel="noreferrer">
-        {zh ? 'CarBot 專案儲存庫' : 'CarBot Repository'}
+        {copy.repoLink}
       </a>
     </div>
   </section>

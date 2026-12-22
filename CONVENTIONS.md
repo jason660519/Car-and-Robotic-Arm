@@ -46,7 +46,7 @@ Car-and-Robotic-Arm/
 │
 ├── site/                  Astro website source
 │   ├── src/data/          Shared website data files
-│   ├── src/pages/         Routes (English default at root, Traditional Chinese under `/zh/`)
+│   ├── src/pages/         Routes (English default at root; `/zh/`, `/zh-cn/`, `/ja/`, `/de/` via `[lang]/`)
 │   ├── src/components/    Components
 │   ├── src/layouts/       Layouts
 │   ├── src/styles/        Shared tokens and page styles
@@ -122,9 +122,9 @@ Localization is handled in three places, none of which is a filename:
 
 | Layer | Mechanism |
 |---|---|
-| Routes | Directory prefix — `site/src/pages/zh/`, configured in `astro.config.mjs` (`defaultLocale: 'en'`, `prefixDefaultLocale: false`) |
-| UI strings | `zh` / `en` keys in `site/src/i18n/ui.ts` |
-| Page data | `i18n.zh` / `i18n.en` fields inside `site/src/data/*.json` |
+| Routes | Parameterized `site/src/pages/[lang]/` generating `/zh/`, `/zh-cn/`, `/ja/`, `/de/`, configured in `astro.config.mjs` (`defaultLocale: 'en'`, `prefixDefaultLocale: false`) |
+| UI strings | `en` / `zh` / `zh-cn` / `ja` / `de` keys in `site/src/i18n/ui.ts` |
+| Page data | Localized copy inside `site/src/data/home.ts`, `site/src/data/engineering.ts`, and `i18n.zh` / `i18n.en` inside `site/src/data/modules.json` |
 
 Adding a `.en` or `.zh` suffix to a file therefore signals nothing to any build step, and only
 creates a second naming style to remember.

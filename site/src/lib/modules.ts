@@ -1,5 +1,6 @@
 import modulesData from '../data/modules.json';
 import { CATEGORIES } from '../data/categories';
+import type { Locale } from '../i18n/ui';
 
 export type Module = (typeof modulesData)[number];
 export type CategoryKey = (typeof CATEGORIES)[number]['key'];
@@ -22,9 +23,15 @@ export function modulesInCategory(category: string): Module[] {
   return modules.filter((m) => m.category === category);
 }
 
-export function categoryLabel(key: string, locale: 'zh' | 'en'): string {
+export function categoryLabel(key: string, locale: Locale): string {
   const found = CATEGORIES.find((c) => c.key === key);
   return found ? found[locale] : key;
+}
+
+/** Return localized module entry; zh-cn falls back to zh, ja/de fall back to en. */
+export function moduleContent(mod: Record<string, any>, locale: Locale): Record<string, any> {
+  if (mod.i18n[locale]) return mod.i18n[locale];
+  return locale === 'zh-cn' ? mod.i18n.zh : mod.i18n.en;
 }
 
 export function inventoryPath(category?: string, id?: string): string {

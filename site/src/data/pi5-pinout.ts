@@ -1,8 +1,8 @@
+import type { Locale } from '../i18n/ui';
+
 /**
- * Raspberry Pi 5 40-pin 排針資料。
- *
- * 正典是 docs/hardware/raspberry-pi-5-pinout.md，這裡只是它的渲染用形式。
- * 改針腳定義時兩邊都要一起改。
+ * Raspberry Pi 5 40-pin header data.
+ * Canonical source: docs/hardware/raspberry-pi-5-pinout.md.
  */
 
 export type PinGroup =
@@ -17,29 +17,22 @@ export type PinGroup =
   | 'gpio';
 
 export interface Pin {
-  /** 實體腳位編號 1–40 */
   pin: number;
-  /** 主標籤，例如 `GPIO 18`、`5V` */
   name: string;
-  /** 次要功能，例如 `PCM_CLK`；窄螢幕會隱藏 */
   alt?: string;
   group: PinGroup;
 }
 
-/**
- * 分組顏色刻意不吃 tokens.css 的 --accent-*：圖例要的是「彼此分得開」，
- * 而 token 是給介面用的，兩者的取捨不一樣。
- */
-export const PIN_GROUPS: Record<PinGroup, { zh: string; en: string; color: string }> = {
-  power3v3: { zh: '3.3V 電源', en: '3.3V Power', color: '#f59e0b' },
-  power5v: { zh: '5V 電源', en: '5V Power', color: '#ef4444' },
-  ground: { zh: '接地 GND', en: 'Ground', color: '#64748b' },
-  i2c: { zh: 'I2C', en: 'I2C', color: '#38bdf8' },
-  uart: { zh: 'UART', en: 'UART', color: '#10b981' },
-  spi: { zh: 'SPI', en: 'SPI', color: '#a855f7' },
-  pwm: { zh: 'PWM', en: 'PWM', color: '#ec4899' },
-  pcm: { zh: 'PCM / I2S', en: 'PCM / I2S', color: '#3b82f6' },
-  gpio: { zh: '一般 GPIO', en: 'General GPIO', color: '#94a3b8' },
+export const PIN_GROUPS: Record<PinGroup, Record<Locale, string> & { color: string }> = {
+  power3v3: { en: '3.3V Power', zh: '3.3V 電源', 'zh-cn': '3.3V 电源', ja: '3.3V 電源', de: '3,3 V Versorgung', color: '#f59e0b' },
+  power5v: { en: '5V Power', zh: '5V 電源', 'zh-cn': '5V 电源', ja: '5V 電源', de: '5 V Versorgung', color: '#ef4444' },
+  ground: { en: 'Ground', zh: '接地 GND', 'zh-cn': '接地 GND', ja: 'グラウンド GND', de: 'Masse GND', color: '#64748b' },
+  i2c: { en: 'I2C', zh: 'I2C', 'zh-cn': 'I2C', ja: 'I2C', de: 'I2C', color: '#38bdf8' },
+  uart: { en: 'UART', zh: 'UART', 'zh-cn': 'UART', ja: 'UART', de: 'UART', color: '#10b981' },
+  spi: { en: 'SPI', zh: 'SPI', 'zh-cn': 'SPI', ja: 'SPI', de: 'SPI', color: '#a855f7' },
+  pwm: { en: 'PWM', zh: 'PWM', 'zh-cn': 'PWM', ja: 'PWM', de: 'PWM', color: '#ec4899' },
+  pcm: { en: 'PCM / I2S', zh: 'PCM / I2S', 'zh-cn': 'PCM / I2S', ja: 'PCM / I2S', de: 'PCM / I2S', color: '#3b82f6' },
+  gpio: { en: 'General GPIO', zh: '一般 GPIO', 'zh-cn': '通用 GPIO', ja: '汎用 GPIO', de: 'Allgemeiner GPIO', color: '#94a3b8' },
 };
 
 export const PI5_PINS: Pin[] = [
@@ -85,10 +78,8 @@ export const PI5_PINS: Pin[] = [
   { pin: 40, name: 'GPIO 21', alt: 'PCM_DOUT', group: 'pcm' },
 ];
 
-/** NeZha 驅動板 IIC 接口用到的三根訊號腳，圖上會標出來。 */
 export const NEZHA_I2C_PINS: readonly number[] = [3, 5, 6];
 
-/** 依實體位置切成左右兩排：奇數在左、偶數在右。 */
 export function pinRows(pins: Pin[] = PI5_PINS): { left: Pin; right: Pin }[] {
   const odd = pins.filter((p) => p.pin % 2 === 1);
   const even = pins.filter((p) => p.pin % 2 === 0);

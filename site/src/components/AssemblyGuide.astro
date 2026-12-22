@@ -10,34 +10,106 @@ interface Props {
 }
 const { locale } = Astro.props;
 
-const filters =
-  locale === 'zh'
-    ? [
-        ['all', '全部'],
-        ['intro', '概述'],
-        ['hardware', '零件清單'],
-        ['part1', '底盤'],
-        ['part2', '上層板'],
-        ['part3', '麥克納姆輪'],
-        ['part4', '機械臂'],
-        ['part5', '整車組裝'],
-      ]
-    : [
-        ['all', 'All Sections'],
-        ['intro', 'Overview'],
-        ['hardware', 'Packing List'],
-        ['part1', 'Chassis'],
-        ['part2', 'Upper Plate'],
-        ['part3', 'Mecanum'],
-        ['part4', 'Robotic Arm'],
-        ['part5', 'Integration'],
-      ];
+const FILTERS: Record<Locale, Array<[string, string]>> = {
+  en: [
+    ['all', 'All Sections'],
+    ['intro', 'Overview'],
+    ['hardware', 'Packing List'],
+    ['part1', 'Chassis'],
+    ['part2', 'Upper Plate'],
+    ['part3', 'Mecanum'],
+    ['part4', 'Robotic Arm'],
+    ['part5', 'Integration'],
+  ],
+  zh: [
+    ['all', '全部'],
+    ['intro', '概述'],
+    ['hardware', '零件清單'],
+    ['part1', '底盤'],
+    ['part2', '上層板'],
+    ['part3', '麥克納姆輪'],
+    ['part4', '機械臂'],
+    ['part5', '整車組裝'],
+  ],
+  'zh-cn': [
+    ['all', '全部'],
+    ['intro', '概述'],
+    ['hardware', '零件清单'],
+    ['part1', '底盘'],
+    ['part2', '上层板'],
+    ['part3', '麦克纳姆轮'],
+    ['part4', '机械臂'],
+    ['part5', '整车组装'],
+  ],
+  ja: [
+    ['all', 'すべて'],
+    ['intro', '概要'],
+    ['hardware', '部品一覧'],
+    ['part1', 'シャーシ'],
+    ['part2', '上部プレート'],
+    ['part3', 'メカナム'],
+    ['part4', 'アーム'],
+    ['part5', '全体組立'],
+  ],
+  de: [
+    ['all', 'Alle'],
+    ['intro', 'Überblick'],
+    ['hardware', 'Stückliste'],
+    ['part1', 'Chassis'],
+    ['part2', 'Oberplatte'],
+    ['part3', 'Mecanum'],
+    ['part4', 'Roboterarm'],
+    ['part5', 'Gesamtaufbau'],
+  ],
+};
+
+const SIDEBAR_TITLE: Record<Locale, string> = {
+  en: 'Dasheng Manual',
+  zh: '組裝指南',
+  'zh-cn': '组装指南',
+  ja: '組立ガイド',
+  de: 'Handbuch',
+};
+
+const SEARCH_PLACEHOLDER: Record<Locale, string> = {
+  en: 'Search steps, parts (e.g. M2.5*6, Locknut, Ackermann, Servo)…',
+  zh: '搜尋步驟、零件（例如 M2.5*6、Locknut、Ackermann、Servo）…',
+  'zh-cn': '搜索步骤、零件（例如 M2.5*6、Locknut、Ackermann、Servo）…',
+  ja: '手順・部品を検索（例：M2.5*6, Locknut, Ackermann, Servo）…',
+  de: 'Schritte, Teile suchen (z. B. M2.5*6, Locknut, Ackermann, Servo)…',
+};
+
+const ZOOM_LABEL: Record<Locale, string> = {
+  en: 'Click to Zoom',
+  zh: '點擊放大',
+  'zh-cn': '点击放大',
+  ja: 'クリックで拡大',
+  de: 'Vergrößern',
+};
+
+const EMPTY_LABEL: Record<Locale, string> = {
+  en: 'No matching steps',
+  zh: '沒有符合的步驟',
+  'zh-cn': '没有符合的步骤',
+  ja: '一致する手順がありません',
+  de: 'Keine passenden Schritte',
+};
+
+const NOTE_LABEL: Record<Locale, string> = {
+  en: '',
+  zh: '※ 以下步驟說明為英文，原始中文說明書在 vendor/yourfun-nezha/。',
+  'zh-cn': '※ 以下步骤说明暂为英文，原始中文说明书位于 vendor/yourfun-nezha/。',
+  ja: '※ 各ステップの本文は英語版です。原本マニュアルは vendor/yourfun-nezha/ に収録しています。',
+  de: '※ Die einzelnen Schrittbeschreibungen liegen auf Englisch vor; das Originalhandbuch befindet sich in vendor/yourfun-nezha/.',
+};
+
+const filters = FILTERS[locale];
 ---
 
 <div class="guide-shell">
   <aside class="sidebar">
     <div class="sidebar-header">
-      <h2>🤖 <span>{locale === 'zh' ? '組裝指南' : 'Dasheng Manual'}</span></h2>
+      <h2><span>{SIDEBAR_TITLE[locale]}</span></h2>
       <p>ABS Multi-Form Car &amp; Robotic Arm</p>
     </div>
     <nav class="nav-sections">
@@ -63,13 +135,7 @@ const filters =
     <header class="hero">
       <h1 class="hero-title">{guide.hero.title}</h1>
       <p class="hero-subtitle">{guide.hero.subtitle}</p>
-      {
-        locale === 'zh' && (
-          <p class="hero-note">
-            ※ 以下步驟說明為英文，原始中文說明書在 <code>vendor/yourfun-nezha/</code>。
-          </p>
-        )
-      }
+      {NOTE_LABEL[locale] && <p class="hero-note">{NOTE_LABEL[locale]}</p>}
     </header>
 
     <div class="controls-bar">
@@ -78,11 +144,7 @@ const filters =
         <input
           type="text"
           id="guide-search"
-          placeholder={
-            locale === 'zh'
-              ? '搜尋步驟、零件（例如 M2.5*6、Locknut、Ackermann、Servo）…'
-              : 'Search steps, parts (e.g. M2.5*6, Locknut, Ackermann, Servo)…'
-          }
+          placeholder={SEARCH_PLACEHOLDER[locale]}
         />
       </div>
       <div class="filter-tags" id="guide-filters">
@@ -118,7 +180,7 @@ const filters =
                       widths={[420, 840]}
                       loading="lazy"
                     />
-                    <div class="zoom-overlay">🔍 {locale === 'zh' ? '點擊放大' : 'Click to Zoom'}</div>
+                    <div class="zoom-overlay">{ZOOM_LABEL[locale]}</div>
                   </div>
                 )}
                 <div class="step-body">
@@ -145,7 +207,7 @@ const filters =
     }
 
     <div class="empty-state" id="guide-empty" hidden>
-      <h3>{locale === 'zh' ? '沒有符合的步驟' : 'No matching steps'}</h3>
+      <h3>{EMPTY_LABEL[locale]}</h3>
     </div>
   </main>
 </div>

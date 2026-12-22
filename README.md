@@ -9,9 +9,11 @@
 
 Full-stack robotics engineering platform running on **Raspberry Pi 5** — featuring a reverse-engineered **Python hardware-I2C driver ported from Arduino/STM32/C51 vendor SDKs**, **IMX500 AI Camera perception**, **AprilTag 6-DOF localization**, **COLMAP Structure-from-Motion mapping**, and **autonomous track navigation without wheel encoders or IMU**.
 
-**[Live Portfolio](https://jason660519.github.io/Car-and-Robotic-Arm/)** · **[Engineering Deep-Dives](https://jason660519.github.io/Car-and-Robotic-Arm/engineering/)** · **[My Inventory](https://jason660519.github.io/Car-and-Robotic-Arm/inventory/)** · **[Assembly Guide](https://jason660519.github.io/Car-and-Robotic-Arm/assembly-guide/)** · **[Docs Hub](docs/README.md)** · **[繁體中文網站](https://jason660519.github.io/Car-and-Robotic-Arm/zh/)**
+**[Live Portfolio (English)](https://jason660519.github.io/Car-and-Robotic-Arm/)** · **[Engineering Deep-Dives](https://jason660519.github.io/Car-and-Robotic-Arm/engineering/)** · **[My Inventory](https://jason660519.github.io/Car-and-Robotic-Arm/inventory/)** · **[Assembly Guide](https://jason660519.github.io/Car-and-Robotic-Arm/assembly-guide/)** · **[Docs Hub](docs/README.md)** · **[Resume](https://jason-resume-brown.vercel.app/)**
 
-> **Open to Work:** I am currently looking for robotics engineering roles — interested founders and hiring managers are welcome to reach out via [GitHub](https://github.com/jason660519).
+Languages: [English](https://jason660519.github.io/Car-and-Robotic-Arm/) · [繁體中文](https://jason660519.github.io/Car-and-Robotic-Arm/zh/) · [简体中文](https://jason660519.github.io/Car-and-Robotic-Arm/zh-cn/) · [日本語](https://jason660519.github.io/Car-and-Robotic-Arm/ja/) · [Deutsch](https://jason660519.github.io/Car-and-Robotic-Arm/de/)
+
+> **Open to Work:** I am currently looking for robotics engineering roles — interested founders and hiring managers are welcome to reach out via [GitHub](https://github.com/jason660519) or view my [Resume](https://jason-resume-brown.vercel.app/).
 
 ![CarBot autonomous mobile robot and robotic arm hardware build](assets/assembly/021_RobotCar_With_RoboticArm_Combined.jpg)
 
@@ -225,7 +227,7 @@ PYTHONPATH=src python3 examples/39_map1_ir_line_follow.py --dry-run  # Safe: IR 
 
 - **Exploration (Micro Duck / GTC 2026 -> Construction Robotics)**: While Hugging Face's open-source bipedal robot Micro Duck (demonstrated during NVIDIA CEO Jensen Huang's GTC 2026 keynote) is a companion/demo platform, I evaluated adapting that learned-motion workflow toward **field-deployable 4-wheel construction robots** combining a rugged mobile base with a robotic arm.
 - **Due Diligence Outcome (Paused)**: Achieving construction-grade reliability requires large-scale real-world actuator data collection, sim-to-real iteration, and substantial GPU compute beyond a self-funded prototype budget. The policy-training branch is intentionally paused so development stays grounded in the verified driver, perception, localization, and safety foundation.
-- **Open to Compute-Backed Productization & Roles**: With the hardware-to-software stack, driver port, and 551 offline tests already proven, I am confident in taking a customized **4-wheel + robotic-arm AI construction robot product line** from prototype to field deployment given dedicated GPU compute and R&D funding. I am currently looking for robotics engineering roles — interested founders and hiring managers are welcome to reach out via [GitHub](https://github.com/jason660519).
+- **Open to Compute-Backed Productization & Roles**: With the hardware-to-software stack, driver port, and 551 offline tests already proven, I am confident in taking a customized **4-wheel + robotic-arm AI construction robot product line** from prototype to field deployment given dedicated GPU compute and R&D funding. I am currently looking for robotics engineering roles — interested founders and hiring managers are welcome to reach out via [GitHub](https://github.com/jason660519) or view my [Resume](https://jason-resume-brown.vercel.app/).
 
 ### A Quick Note to the Yourfun (NeZha Board) Team
 

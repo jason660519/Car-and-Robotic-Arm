@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import { asset } from '../lib/images';
 import { imageCaption } from '../lib/caption';
 import { href, t, type Locale } from '../i18n/ui';
-import { categoryLabel, inventoryPath } from '../lib/modules';
+import { categoryLabel, inventoryPath, moduleContent } from '../lib/modules';
 import '../styles/inventory.css';
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
 
 const { module: mod, locale } = Astro.props;
 const tr = t(locale);
-const content = mod.i18n[locale];
+const content = moduleContent(mod, locale);
 const backHref = href(locale, inventoryPath(mod.category));
 const allHref = href(locale, 'inventory');
 ---

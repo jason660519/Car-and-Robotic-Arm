@@ -38,11 +38,13 @@ const heading =
         )
       }
       {activeKey === 'all' && <p class="header-note">{tr('project.note')}</p>}
+      {tr('inventory.fallback.note') && (
+        <p class="header-note">{tr('inventory.fallback.note')}</p>
+      )}
     </div>
     <div class="header-right">
       <span class="stat-pill">
-        {tr('inventory.count')}：<strong id="stat-count">{list.length}</strong>
-        {tr('inventory.unit')}
+        {tr('inventory.count')}{tr('inventory.colon')}<strong id="stat-count">{list.length}</strong>{tr('inventory.unit') ? ` ${tr('inventory.unit')}` : ''}
       </span>
     </div>
   </div>

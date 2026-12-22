@@ -1,5 +1,5 @@
 ---
-import { href, t, type Locale } from '../i18n/ui';
+import { HTML_LANG, LOCALE_LABELS, LOCALES, href, t, type Locale } from '../i18n/ui';
 import '../styles/tokens.css';
 
 interface Props {
@@ -12,9 +12,9 @@ interface Props {
 
 const { locale, title, description = '', page, altPath = '' } = Astro.props;
 const tr = t(locale);
-const other: Locale = locale === 'zh' ? 'en' : 'zh';
 const faviconHref = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
 const repoUrl = 'https://github.com/jason660519/Car-and-Robotic-Arm';
+const resumeUrl = 'https://jason-resume-brown.vercel.app/';
 
 const nav = [
   { key: 'home', label: tr('nav.home'), path: '' },
@@ -25,7 +25,7 @@ const nav = [
 ---
 
 <!doctype html>
-<html lang={locale === 'zh' ? 'zh-Hant' : 'en'}>
+<html lang={HTML_LANG[locale]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -56,9 +56,29 @@ const nav = [
             </a>
           ))
         }
-        <a class="site-nav__lang" href={href(other, altPath)}>
-          {tr('nav.switch')}
-        </a>
+        <details class="lang-menu" id="lang-menu">
+          <summary class="lang-menu__trigger" aria-haspopup="menu">
+            <span>{tr('nav.language')}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </summary>
+          <div class="lang-menu__panel" role="menu">
+            {
+              LOCALES.map((code) => (
+                <a
+                  role="menuitem"
+                  href={href(code, altPath)}
+                  class:list={['lang-menu__item', { 'is-current': code === locale }]}
+                  aria-current={code === locale ? 'page' : undefined}
+                >
+                  <span>{LOCALE_LABELS[code]}</span>
+                  {code === locale && <span class="lang-menu__dot" aria-hidden="true" />}
+                </a>
+              ))
+            }
+          </div>
+        </details>
       </div>
     </nav>
 
@@ -66,12 +86,29 @@ const nav = [
 
     <footer class="site-footer">
       <p>
-        Jason · CarBot Robotics Portfolio ·
+        {tr('site.subtitle')} ·
+        <a href={resumeUrl} target="_blank" rel="noreferrer">{tr('nav.resume')}</a> ·
         <a href={repoUrl} target="_blank" rel="noreferrer">GitHub</a> ·
         <a href={`${repoUrl}/tree/main/docs/adr`} target="_blank" rel="noreferrer">ADRs</a> ·
         <a href={`${repoUrl}/blob/main/LICENSE`} target="_blank" rel="noreferrer">MIT License</a>
       </p>
     </footer>
+
+    <script>
+      const langMenu = document.getElementById('lang-menu') as HTMLDetailsElement | null;
+      if (langMenu) {
+        document.addEventListener('click', (e) => {
+          if (langMenu.open && !langMenu.contains(e.target as Node)) {
+            langMenu.open = false;
+          }
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && langMenu.open) {
+            langMenu.open = false;
+          }
+        });
+      }
+    </script>
 
     <style>
       :global(*) {
@@ -89,7 +126,8 @@ const nav = [
         color: var(--text-primary);
         font-family:
           'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC',
-          'Noto Sans TC', sans-serif;
+          'PingFang SC', 'Hiragino Kaku Gothic ProN', 'Noto Sans TC',
+          'Noto Sans SC', 'Noto Sans JP', sans-serif;
         line-height: 1.6;
         overflow-x: hidden;
         -webkit-font-smoothing: antialiased;
@@ -131,8 +169,7 @@ const nav = [
         gap: 0.35rem;
         flex-wrap: wrap;
       }
-      .site-nav__link,
-      .site-nav__lang {
+      .site-nav__link {
         padding: 0.4rem 0.85rem;
         border-radius: 999px;
         color: var(--text-secondary);
@@ -140,8 +177,7 @@ const nav = [
         text-decoration: none;
         transition: var(--transition-smooth);
       }
-      .site-nav__link:hover,
-      .site-nav__lang:hover {
+      .site-nav__link:hover {
         background: var(--bg-card-hover);
         color: var(--text-primary);
       }
@@ -149,10 +185,82 @@ const nav = [
         background: var(--accent-blue);
         color: #fff;
       }
-      .site-nav__lang {
-        border: 1px solid var(--border-color);
-        font-weight: 500;
+
+      .lang-menu {
+        position: relative;
       }
+      .lang-menu__trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.4rem 0.85rem;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        list-style: none;
+        user-select: none;
+        transition: var(--transition-smooth);
+      }
+      .lang-menu__trigger::-webkit-details-marker {
+        display: none;
+      }
+      .lang-menu__trigger:hover,
+      .lang-menu[open] .lang-menu__trigger {
+        background: var(--bg-card-hover);
+        color: var(--text-primary);
+        border-color: var(--border-glow);
+      }
+      .lang-menu__trigger svg {
+        transition: transform 0.2s ease;
+      }
+      .lang-menu[open] .lang-menu__trigger svg {
+        transform: rotate(180deg);
+      }
+      .lang-menu__panel {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 0.5rem);
+        min-width: 164px;
+        padding: 0.35rem;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        background: var(--bg-card);
+        box-shadow: var(--shadow-lg);
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        z-index: 600;
+      }
+      .lang-menu__item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.48rem 0.75rem;
+        border-radius: var(--radius-sm);
+        color: var(--text-secondary);
+        font-size: 0.88rem;
+        text-decoration: none;
+        transition: var(--transition-smooth);
+      }
+      .lang-menu__item:hover {
+        background: var(--bg-card-hover);
+        color: var(--text-primary);
+      }
+      .lang-menu__item.is-current {
+        color: var(--accent-cyan);
+        font-weight: 600;
+        background: rgba(56, 189, 248, 0.1);
+      }
+      .lang-menu__dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent-cyan);
+      }
+
       .site-footer {
         margin-top: 3rem;
         padding: 2.25rem 1.5rem;

@@ -15,7 +15,7 @@ export default defineConfig({
   build: { format: 'directory' },
   i18n: {
     defaultLocale: 'en',
-    locales: ['en', 'zh'],
+    locales: ['en', 'zh', 'zh-cn', 'ja', 'de'],
     routing: { prefixDefaultLocale: false },
   },
 });

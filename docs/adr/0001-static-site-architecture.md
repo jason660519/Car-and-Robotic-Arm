@@ -1,6 +1,6 @@
 # ADR 0001: Frontend Architecture for the Project Website
 
-- **Status**: adopted, phases 0-3 active (default locale updated to English in 2026-12)
+- **Status**: adopted, phases 0-3 active (expanded to 5 locales with English default in 2026-12)
 - **Date**: 2026-07-30
 
 ## Context
@@ -83,9 +83,10 @@ Use **Astro**, introduced in phases so each stage can be reviewed independently.
 - `assets/` remains in place. Images are loaded through root-relative `import.meta.glob` usage in
   `site/src/lib/images.ts`, so asset naming rules do not need to change.
 - Shared design tokens were consolidated into `site/src/styles/tokens.css`.
-- Routing serves English as the default locale at `/` and Traditional Chinese under `/zh/`
-  (updated from the initial `zh`-default layout for global portfolio accessibility; see
-  `astro.config.mjs`).
+- Routing serves English as the default locale at `/` and four additional languages through
+  parameterized `site/src/pages/[lang]/` routes: `/zh/` (Traditional Chinese), `/zh-cn/`
+  (Simplified Chinese), `/ja/` (Japanese), and `/de/` (German). See `astro.config.mjs` and
+  `site/src/i18n/ui.ts`.
 - Cards are statically rendered by Astro and detailed content is stored in HTML templates that are
   cloned into modals on the client side.
 
