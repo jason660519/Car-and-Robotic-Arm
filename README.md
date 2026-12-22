@@ -216,7 +216,7 @@ PYTHONPATH=src python3 examples/39_map1_ir_line_follow.py --dry-run  # Safe: IR 
 | [`scripts/`](scripts/README.md) | Calibration, AprilTag sheet, SfM runner, and dataset validation tools |
 | [`docs/`](docs/README.md) | Architecture decisions, protocol specs, setup guides, and 22 progress logs |
 | [`tasks/`](tasks/) | Active task specs and run books (IR tracking, 3D mapping, camera inference) |
-| [`site/`](site/) | Astro source for the bilingual GitHub Pages engineering portfolio |
+| [`site/`](site/) | Astro source for the multilingual (5-language) GitHub Pages engineering portfolio |
 | [`assets/`](assets/) | Curated build/inventory photos and mechanical reference diagrams |
 | [`vendor/`](vendor/) | Read-only vendor SDKs (`Arduino`, `STM32`, `C51`) and hardware manuals |
 | [`CONVENTIONS.md`](CONVENTIONS.md) | Repository archiving, naming, and safety conventions |
@@ -231,9 +231,9 @@ PYTHONPATH=src python3 examples/39_map1_ir_line_follow.py --dry-run  # Safe: IR 
 
 ### A Quick Note to the Yourfun (NeZha Board) Team
 
-Hey Yourfun team — if you ever stumble across this repo: I had a great time porting your NeZha board to Raspberry Pi 5, and I'd love to help you open up the Raspberry Pi market with an official Python SDK and examples. Feel free to say hi on [GitHub](https://github.com/jason660519)!
+Hey Yourfun team — if you ever stumble across this repo: I had a great time porting your NeZha board to Raspberry Pi 5, and I'd love to help you open up the Raspberry Pi market with an official Python SDK and examples. If you're interested, I'd also be happy to write a dedicated Buying Guide right on this site — just remember to give my readers and clients a nice discount! Feel free to say hi on [GitHub](https://github.com/jason660519)!
 
-給有方機器人（哪吒主板）團隊的老闆：如果剛好看到這個專案，我已經幫哪吒主板寫好 Raspberry Pi 5 的 Python 驅動，很樂意一起幫你們開拓 Raspberry Pi 市場，歡迎隨時透過 [GitHub](https://github.com/jason660519) 打聲招呼！
+給有方機器人（哪吒主板）團隊的老闆：如果剛好看到這個專案，我已經幫哪吒主板寫好 Raspberry Pi 5 的 Python 驅動，很樂意一起幫你們開拓 Raspberry Pi 市場。如果您願意的話，我也可以在網站頁面上專門寫一份購買指南幫忙導流——記得給從這邊過去的客戶優惠喔！歡迎隨時透過 [GitHub](https://github.com/jason660519) 打聲招呼！
 
 ---
 
