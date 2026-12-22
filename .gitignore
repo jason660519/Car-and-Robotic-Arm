@@ -43,5 +43,11 @@ JLinkLog.txt
 .reasonix/
 reasonix.toml
 
-# 口試準備稿 — repo 是公開的，這份只留本地
+# Local personal IDE and launcher files
+*.code-workspace
+open-project-homepage.command
+.claude/launch.json
+
+# Oral exam prep notes — kept local only (repo is public)
 docs/Mechatronics Folio and Journal/viva-qa-model-answers.md
+docs/archive/mechatronics-folio/viva-qa-model-answers.md

@@ -45,7 +45,7 @@ after the operator raised three problems with that design once it hit the real t
 | Phase 10 (east, roundabout exit→T) | 23.0 cm | **21.5 cm** |
 | ARC 1 / ARC 2 / ARC 3 | ~3.6 / ~14.2 / ~7.2 cm (SSOT, all different) | **~12 cm each** (operator-measured, same shape, only position differs) |
 
-Map updated: [`tasks/AI-camera-and-ir-sensor-tracking/Map 1 AI-camera-and-ir-sensor-tracking.png`](Map%201%20AI-camera-and-ir-sensor-tracking.png).
+Map updated: [`assets/reference/track/map1-route-diagram.png`](../../assets/reference/track/map1-route-diagram.png).
 
 **Cumulative position (cm since the T junction/start of Phase 2 — the same reference frame
 `CornerWindow` already uses via `cm_since_previous` while `"roundabout entry"` is pending),

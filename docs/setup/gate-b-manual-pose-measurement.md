@@ -1,7 +1,7 @@
 # Gate B — Manual Repositioning, Still No Motor Commands
 
 > Repeatable procedure for Gate B of
-> [`docs/handoff-2026-08-14-vision-to-mapping.md`](../handoff-2026-08-14-vision-to-mapping.md).
+> [`docs/handoffs/handoff-2026-08-14-vision-to-mapping.md`](../handoffs/handoff-2026-08-14-vision-to-mapping.md).
 > The car is moved **by hand only**; no script in this gate sends a motor
 > command. Gate A must be complete first (see
 > [`docs/progress/2026-08-14-gate-a-software-static-camera.md`](../progress/2026-08-14-gate-a-software-static-camera.md)).

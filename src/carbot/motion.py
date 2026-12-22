@@ -3,7 +3,7 @@
 ``config.HAS_ENCODERS`` is False for this car: the two-wire DC motors have no
 feedback, so dead reckoning falls back to a calibrated time model. The three
 constants below were measured on the real chassis and live in
-``docs/handoff-2026-08-16-line-follow.md``; the calibration example
+``docs/handoffs/handoff-2026-08-16-line-follow.md``; the calibration example
 ``examples/30_cam_motion_calibrate.py`` can refine them for the current battery.
 
     forward @ 200  ~= 0.104 m/s (measured 2026-08-16)

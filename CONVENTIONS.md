@@ -18,19 +18,21 @@ Car-and-Robotic-Arm/
 ├── pyproject.toml         Python project definition (managed with uv)
 │
 ├── docs/                  First-party project documentation
+│   ├── README.md          Documentation hub
 │   ├── hardware/          Hardware specs, protocol notes, wiring
 │   ├── setup/             Bring-up and environment setup guides
 │   ├── progress/          Verified progress logs from real hardware work
 │   ├── adr/               Architecture decision records
 │   ├── reflections/       Project reflection and engineering role reports
-│   ├── handoff-*.md       Current continuation notes for another developer/agent
-│   ├── Mechatronics Folio and Journal/   School assessment materials (name kept as-is)
+│   ├── handoffs/          Historical continuation notes for developers/agents
+│   ├── archive/           Archived assessment/historical materials
+│   │   └── mechatronics-folio/   School assessment materials (source names kept as-is)
 │   ├── robot-base-platform-research.md   Research background report (modular robot base platform)
 │   └── project-terminology.md            English project glossary
 │
 ├── src/carbot/            Importable Python package
 ├── tests/                 Automated tests
-├── examples/              Runnable example and verification scripts
+├── examples/              Runnable example and verification scripts (see examples/README.md)
 ├── scripts/               One-off tools and validators
 │
 ├── tasks/                 Per-task working notes, plans, and run books
@@ -44,7 +46,7 @@ Car-and-Robotic-Arm/
 │
 ├── site/                  Astro website source
 │   ├── src/data/          Shared website data files
-│   ├── src/pages/         Routes (default locale at root, English under `/en/`)
+│   ├── src/pages/         Routes (English default at root, Traditional Chinese under `/zh/`)
 │   ├── src/components/    Components
 │   ├── src/layouts/       Layouts
 │   ├── src/styles/        Shared tokens and page styles
@@ -120,7 +122,7 @@ Localization is handled in three places, none of which is a filename:
 
 | Layer | Mechanism |
 |---|---|
-| Routes | Directory prefix — `site/src/pages/en/`, configured in `astro.config.mjs` (`defaultLocale: 'zh'`, `prefixDefaultLocale: false`) |
+| Routes | Directory prefix — `site/src/pages/zh/`, configured in `astro.config.mjs` (`defaultLocale: 'en'`, `prefixDefaultLocale: false`) |
 | UI strings | `zh` / `en` keys in `site/src/i18n/ui.ts` |
 | Page data | `i18n.zh` / `i18n.en` fields inside `site/src/data/*.json` |
 
@@ -188,9 +190,9 @@ good: assets/inventory/091_HXS_18650_Battery_Pack_Label.jpg
 Exceptions:
 
 - `vendor/`, where original filenames are preserved for traceability.
-- `docs/Mechatronics Folio and Journal/`, whose directory name and school-provided source filenames
-  are preserved so they match the assessment. First-party derivatives inside it still use
-  `lower-kebab-case`, for example `11se-assessment-2-folio.html`.
+- `docs/archive/mechatronics-folio/`, whose school-provided source filenames are preserved so they
+  match the assessment. First-party derivatives inside it still use `lower-kebab-case`, for example
+  `11se-assessment-2-folio.html`.
 
 ### 3.6 Runnable Scripts in `examples/`: `NN_<tool>_<function>[_<mode>].py`
 
@@ -243,7 +245,7 @@ Use one role per document; do not duplicate the same mutable status in several f
 | Kind | Canonical location and name | Contents |
 |---|---|---|
 | Development work log | `docs/progress/YYYY-MM-DD-topic.md` | Completed work, verification, hardware evidence, and problems encountered |
-| Developer continuation | `docs/handoff-YYYY-MM-DD-topic.md` | Current Git/runtime state, remaining risks, acceptance gates, and exact next steps |
+| Developer continuation | `docs/handoffs/handoff-YYYY-MM-DD-topic.md` | Current Git/runtime state, remaining risks, acceptance gates, and exact next steps |
 | Stable procedure | `docs/setup/lower-kebab-case.md` | Repeatable setup or operating instructions |
 | Stable hardware fact | `docs/hardware/lower-kebab-case.md` | Wiring, protocols, limits, and verified device behavior |
 | Architecture decision | `docs/adr/NNNN-lower-kebab-case.md` | A durable decision and its rationale |

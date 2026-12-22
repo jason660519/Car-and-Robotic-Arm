@@ -76,7 +76,7 @@ Implied forward speed on the paper is consistent at roughly **10.0-10.5 cm/s**.
 - Decide the Map1 turn recipe: pick the duration that produces a clean
   **90-degree** (and 180-degree) turn from the table in §2, and the forward
   durations for the leg lengths needed by the Map1 route
-  ([`Map1-Task1-路徑圖.png`](../../Map1-Task1-路徑圖.png)).
+  ([`map1-route-diagram.png`](../../assets/reference/track/map1-route-diagram.png)).
 - The wall-measured 53.5 deg/s (speed 200) in
   [`2026-08-14-travel-speed-and-coverage.md`](2026-08-14-travel-speed-and-coverage.md)
   remains the camera feature-matcher value; the Map1 numbers above are the

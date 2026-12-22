@@ -6,7 +6,7 @@
 ## Context
 
 The project builds an interior-mapping robot. The original handoff
-([`docs/handoff-2026-08-14-vision-to-mapping.md`](../handoff-2026-08-14-vision-to-mapping.md))
+([`docs/handoffs/handoff-2026-08-14-vision-to-mapping.md`](../handoffs/handoff-2026-08-14-vision-to-mapping.md))
 laid out three localization approaches as its Open Decision #1:
 
 | Option | Approach | Trade-off |

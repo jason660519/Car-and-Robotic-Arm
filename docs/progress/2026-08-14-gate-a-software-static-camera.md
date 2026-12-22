@@ -3,7 +3,7 @@
 ## 1. Scope and Result
 
 Implemented **Gate A** from
-[`docs/handoff-2026-08-14-vision-to-mapping.md`](../handoff-2026-08-14-vision-to-mapping.md):
+[`docs/handoffs/handoff-2026-08-14-vision-to-mapping.md`](../handoffs/handoff-2026-08-14-vision-to-mapping.md):
 pure-software and static-camera fixes only. **No motor or servo command was
 sent at any point.** The car was never constructed for motion
 (`Car()` is only created after operator confirmation in the repaired

@@ -1,290 +1,240 @@
-# Car and Robotic Arm
+# CarBot — Raspberry Pi 5 Autonomous Mobile Robot
 
-![Smart car and robotic arm build](assets/assembly/021_RobotCar_With_RoboticArm_Combined.jpg)
+[![CI](https://github.com/jason660519/Car-and-Robotic-Arm/actions/workflows/ci.yml/badge.svg)](https://github.com/jason660519/Car-and-Robotic-Arm/actions/workflows/ci.yml)
+[![Deploy Pages](https://github.com/jason660519/Car-and-Robotic-Arm/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/jason660519/Car-and-Robotic-Arm/actions/workflows/deploy-pages.yml)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab?logo=python&logoColor=white)
+![Unit Tests](https://img.shields.io/badge/unit%20tests-551%20passed-10b981)
+![Site](https://img.shields.io/badge/portfolio-Astro%20i18n-6366f1)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A Raspberry Pi 5 smart car project with real hardware notes, verified wiring, and step-by-step build records.
+Full-stack robotics engineering platform running on **Raspberry Pi 5** — featuring a reverse-engineered **Python hardware-I2C driver ported from Arduino/STM32/C51 vendor SDKs**, **IMX500 AI Camera perception**, **AprilTag 6-DOF localization**, **COLMAP Structure-from-Motion mapping**, and **autonomous track navigation without wheel encoders or IMU**.
 
-[Live Site](https://jason660519.github.io/Car-and-Robotic-Arm/) · [Inventory](https://jason660519.github.io/Car-and-Robotic-Arm/inventory/) · [Assembly Guide](https://jason660519.github.io/Car-and-Robotic-Arm/assembly-guide/)
+**[Live Portfolio](https://jason660519.github.io/Car-and-Robotic-Arm/)** · **[Engineering Deep-Dives](https://jason660519.github.io/Car-and-Robotic-Arm/engineering/)** · **[My Inventory](https://jason660519.github.io/Car-and-Robotic-Arm/inventory/)** · **[Assembly Guide](https://jason660519.github.io/Car-and-Robotic-Arm/assembly-guide/)** · **[Docs Hub](docs/README.md)** · **[繁體中文網站](https://jason660519.github.io/Car-and-Robotic-Arm/zh/)**
 
-## Why This Repo
+> **Open to Work:** I am currently looking for robotics engineering roles — interested founders and hiring managers are welcome to reach out via [GitHub](https://github.com/jason660519).
 
-- Verified Raspberry Pi 5 to NeZha I2C communication on real hardware
-- Real photos, wiring notes, and assembly references collected in one place
-- Runnable Python checks for bring-up, motor mapping, and basic driving
-- A bilingual project site for browsing parts and build progress
+![CarBot autonomous mobile robot and robotic arm hardware build](assets/assembly/021_RobotCar_With_RoboticArm_Combined.jpg)
 
-## Current Status
+---
 
-| Area | Status |
-|---|---|
-| I2C communication | Verified at address `0x40` |
-| Motor mapping | Verified and written back into `src/carbot/config.py` |
-| Driving test | First low-speed ground run passed |
-| AI Camera (IMX500) | Intrinsics, undistortion, still capture, and fixed-wall room pose verified (2026-08) |
-| Obstacle sensor (HC-SR04) | Wiring verified, distance readings OK (2026-08) |
-| Room mapping | Vision anchor ready; autonomous exploration scripts require timing fixes before use |
-| Robotic arm | Still evolving because of damaged parts and compatibility tradeoffs |
+## Engineering Highlights
 
-## Start Here
+### 1. Arduino / STM32 / C51 -> Raspberry Pi 5 Python Driver Port
+The **Yourfun NeZha bus driver board** ships only with undocumented microcontroller C/C++ libraries (`Arduino`, `STM32`, `C51`) using software bit-bang I2C and no wire-protocol specification.
+- Cross-read all three vendor SDKs under [`vendor/yourfun-nezha/`](vendor/yourfun-nezha/) to reconstruct the full I2C command protocol in [`docs/hardware/nezha-i2c-protocol.md`](docs/hardware/nezha-i2c-protocol.md).
+- Replaced MCU bit-bang routines with Linux hardware I2C (`smbus2`) on Raspberry Pi 5 (`/dev/i2c-1`, 7-bit address `0x40`, converted from 8-bit `0x80`).
+- Collapsed repetitive per-channel vendor C functions into a clean, signed-speed Python driver ([`src/carbot/nezha.py`](src/carbot/nezha.py)) where invalid dual-PWM states are unrepresentable.
+- Authored [`src/carbot/car.py`](src/carbot/car.py) from scratch — `NeZha_Forward`/`TurnLeft`/etc. were declared in vendor headers but never implemented.
+- Added hardware-hardened reliability: `Errno 121` I2C write retries, `finally`-block stop guarantees, context managers, and `best_effort` multi-motor shutdown.
+- Verified with **byte-exact `FakeBus` tests** ([`tests/test_nezha.py`](tests/test_nezha.py)) asserting exact I2C transfer sequences plus live Raspberry Pi 5 hardware tests ([ADR 0004](docs/adr/0004-nezha-python-driver-port.md), [first-drive log](docs/progress/2026-07-30-first-drive.md)).
 
-1. Read the verified bring-up guide: [docs/setup/raspberry-pi-first-run.md](docs/setup/raspberry-pi-first-run.md)
-2. Browse the project website: [Live Site](https://jason660519.github.io/Car-and-Robotic-Arm/)
-3. Run the hardware checks in order:
+### 2. Perception, AprilTag 6-DOF Localization & COLMAP SfM Mapping
+- Integrated the **Raspberry Pi AI Camera (IMX500)** for undistorted frame capture, ChArUco calibration, and on-sensor object detection fused with **HC-SR04** ultrasonic range sensing ([`src/carbot/vision_avoid.py`](src/carbot/vision_avoid.py)).
+- Built a deterministic **AprilTag 36h11** localization layer ([`src/carbot/landmarks.py`](src/carbot/landmarks.py), [ADR 0003](docs/adr/0003-landmark-localization-task1.md)) using 20 mm ground tags for sub-centimetre map-frame `(x, y, heading)` pose estimation.
+- Adopted **COLMAP Structure-from-Motion (`pycolmap`)** with 70 mm tag-based metric scale anchoring ([`src/carbot/scale.py`](src/carbot/scale.py), [`scripts/run_colmap_sfm.py`](scripts/run_colmap_sfm.py), [ADR 0002](docs/adr/0002-visual-sfm-mapping-route.md)).
 
-```bash
-uv sync
-uv run python examples/01_i2c_probe.py              # I2C link to the NeZha board — no moving parts
-uv run python examples/02_motor_check.py            # ⚠️ lift the car; operator beside it
-uv run python examples/03_motor_drive.py            # ⚠️ low-speed ground run; operator beside it
-uv run python examples/04_servo_check.py            # ⚠️ arm servos; operator beside it
-python3 examples/05_ai_camera_check.py --photo      # AI Camera (IMX500) — system interpreter
-python3 examples/06_ultrasonic_avoidance.py         # HC-SR04 obstacle detector — no moving parts
-PYTHONPATH=src python3 examples/07_sonar_avoidance_drive.py --dry-run  # sensor only first
-PYTHONPATH=src python3 examples/07_sonar_avoidance_drive.py            # ⚠️ avoidance run, operator beside it
-PYTHONPATH=src python3 examples/08_battery_check.py  # battery / power health — no moving parts
-PYTHONPATH=src python3 examples/09_sonar_room_scan.py     # ⚠️ spin-scan the room (HC-SR04), operator beside it
-PYTHONPATH=src python3 examples/10_sonar_motion_calibrate.py  # ⚠️ drive/spin calibration, operator beside it
-PYTHONPATH=src python3 examples/11_sonar_explore_mapping.py   # ⚠️ M3 exploration loop, operator beside it
-PYTHONPATH=src python3 examples/12_cam_apriltag_pose.py  # static AprilTag pose; no motors
-PYTHONPATH=src python3 examples/13_cam_room_pose.py --anchor-height-cm 14.65  # fixed-wall room pose
-PYTHONPATH=src python3 examples/14_all_sensors_preflight_check.py  # no-motion preflight — run before any motion test
-PYTHONPATH=src python3 examples/15_cam_gate_b_pose_log.py --anchor-height-cm 14.65  # Gate B pose log (static)
-PYTHONPATH=src python3 examples/16_cam_room_capture.py --duration 90  # room sweep for SfM (push the car)
+### 3. Autonomous Navigation Without Wheel Encoders or IMU
+- **Camera BEV pipeline**: Bird's-eye-view homography projection ([`src/carbot/ground_view.py`](src/carbot/ground_view.py)), width-filtered black-line detection ([`src/carbot/line_follow.py`](src/carbot/line_follow.py)), and AprilTag-supervised state machine ([`src/carbot/tag_nav.py`](src/carbot/tag_nav.py)).
+- **16-state IR pipeline**: Normalized 4-channel Yahboom tracing driver ([`src/carbot/ir_tracing.py`](src/carbot/ir_tracing.py)), physical geometry table ([`src/carbot/ir_geometry.py`](src/carbot/ir_geometry.py)), distance-gated & phase-tracked junction sequencer ([`src/carbot/ir_route.py`](src/carbot/ir_route.py)), and **command-history reverse-replay recovery** when leaving the track ([`src/carbot/ir_line_nav.py`](src/carbot/ir_line_nav.py)).
+
+### 4. Hardware-First Safety & Automated Verification
+- **27 Python modules (~7,900 LOC)** and **551 passing unit tests across 25 test files** running fully offline via injected I2C, GPIO, and clock fakes.
+- Mandatory no-motion preflight ([`examples/14_all_sensors_preflight_check.py`](examples/14_all_sensors_preflight_check.py)), PMIC `get_throttled` live-vs-sticky bit decoding ([`src/carbot/power.py`](src/carbot/power.py)), `--dry-run` modes on motion scripts, and **22 dated hardware verification logs** in [`docs/progress/`](docs/progress/).
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    subgraph HW["Hardware Layer (Raspberry Pi 5)"]
+        PI["Raspberry Pi 5 (Linux /dev/i2c-1)"]
+        NZ["NeZha Bus Board (I2C 0x40)"]
+        MOT["4x N20 DC Motors + 3x Arm Servos"]
+        CAM["IMX500 AI Camera (CSI)"]
+        SON["HC-SR04 Ultrasonic"]
+        IR["Yahboom 4-Ch IR Bar"]
+    end
+
+    subgraph DRV["Driver & Safety Layer (src/carbot)"]
+        NEZHA["nezha.py + car.py + servo.py"]
+        POWER["power.py + config.py + motion.py"]
+        SENS["sonar.py + ir_tracing.py"]
+    end
+
+    subgraph PERC["Perception & Localization"]
+        VIS["vision.py + landmarks.py (AprilTag 6-DOF)"]
+        BEV["ground_view.py + line_follow.py + frame_quality.py"]
+        MAP["mapping.py + scale.py + frames.py + visual_yaw.py"]
+        FUS["vision_avoid.py (Vision + Sonar Fusion)"]
+    end
+
+    subgraph NAV["Navigation & Planning"]
+        IRNAV["ir_geometry.py + ir_route.py + ir_line_nav.py"]
+        CAMNAV["line_nav.py + route_nav.py + tag_nav.py"]
+    end
+
+    subgraph VER["Verification & Showcase"]
+        TESTS["551 Offline pytest Unit Tests"]
+        EX["40 Hardware Scripts (examples/)"]
+        SITE["Astro Bilingual Portfolio (site/)"]
+    end
+
+    PI --> NZ --> MOT
+    PI --> CAM
+    PI --> SON
+    PI --> IR
+
+    NZ <--> NEZHA
+    SON --> SENS
+    IR --> SENS
+    PI --> POWER
+
+    CAM --> VIS
+    CAM --> BEV
+    VIS --> MAP
+    BEV --> CAMNAV
+    VIS --> CAMNAV
+    FUS --> MAP
+    SENS --> FUS
+    SENS --> IRNAV
+
+    NEZHA --> IRNAV
+    NEZHA --> CAMNAV
+    POWER --> EX
+    IRNAV --> EX
+    CAMNAV --> EX
+    TESTS -.mocks.-> DRV
+    TESTS -.mocks.-> PERC
+    TESTS -.mocks.-> NAV
 ```
 
-The chassis and arm are controlled by the **Yourfun NeZha bus driver board**. A Raspberry Pi 5
-communicates with the board over I2C at address `0x40` to drive four DC motors, four servo
-channels, the onboard LEDs, and optional encoder inputs.
+---
 
-The board ships with Arduino, STM32, and C51 driver code and no protocol specification. This
-project has no microcontroller, so the command set was reconstructed from those three vendor SDKs
-and reimplemented in Python against the Pi's hardware I2C — see
-[ADR 0004](docs/adr/0004-nezha-python-driver-port.md) for the decision and its translation
-tradeoffs, and [docs/hardware/nezha-i2c-protocol.md](docs/hardware/nezha-i2c-protocol.md) for the
-resulting command reference.
+## Architecture Decision Records (ADRs)
 
-## Hardware
+| ADR | Decision | Status |
+|---|---|---|
+| [ADR 0001](docs/adr/0001-static-site-architecture.md) | Astro static site with bilingual routing (EN default `/`, ZH `/zh/`) | Adopted |
+| [ADR 0002](docs/adr/0002-visual-sfm-mapping-route.md) | Visual SfM indoor mapping via `pycolmap` + 70 mm tag scale anchor | Adopted |
+| [ADR 0003](docs/adr/0003-landmark-localization-task1.md) | Flat AprilTag 36h11 20 mm landmarks for deterministic Task-1 localization | Adopted |
+| [ADR 0004](docs/adr/0004-nezha-python-driver-port.md) | Porting vendor Arduino/STM32/C51 NeZha SDKs to Raspberry Pi 5 Python | Adopted, verified |
 
-| Item | Model |
+---
+
+## Hardware & Verified Wiring
+
+| Component | Model |
 |---|---|
 | Main controller | Raspberry Pi 5 |
-| Driver board | Yourfun NeZha bus driver board (`0x40` over I2C) |
-| Chassis | Dasheng multi-form robot car chassis, 4x N20 motors |
-| Robotic arm | Desktop-class 3-DOF arm |
-| Battery | HXS 18650 11.1V 1200mAh |
+| Motor driver board | Yourfun NeZha bus driver board (`0x40` over I2C) |
+| Chassis | Dasheng multi-form robot car chassis, 4× N20 DC motors |
+| Robotic arm | Desktop-class 3-DOF arm (`S2`-`S4` servos; evolving due to damaged parts) |
+| Vision | Raspberry Pi AI Camera (IMX500) — dual mounts documented in [`assets/reference/chassis/`](assets/reference/chassis/README.md) |
+| Distance / Tracking | HC-SR04 ultrasonic sensor + Yahboom 4-channel IR tracing sensor |
+| Power | HXS 18650 11.1V 1200mAh battery pack |
 
-## Wiring: NeZha to Raspberry Pi 5 (Verified)
+### NeZha to Raspberry Pi 5 (Verified)
 
 | Raspberry Pi Pin | BCM GPIO | NeZha Signal | Purpose |
 |---|---|---|---|
 | Pin 3 | GPIO 2 | SDA | I2C data |
-| Pin 4 | Power | 5V | Power supply |
-| Pin 5 | GPIO 3 | SCL | I2C clock |
-| Pin 6 | Ground | GND | Ground reference |
+| Pin 4 | Power | 5V | Optional Pi power (never combine with USB-C) |
+| Pin 5 | GPIO 3 | SCL | I2C clock (`<= 200 kHz`; Pi default `100 kHz`) |
+| Pin 6 | Ground | GND | Common ground |
 
-For complete wiring notes, see [docs/hardware/nezha-integration-notes.md](docs/hardware/nezha-integration-notes.md).
+Full integration notes: [`docs/hardware/nezha-integration-notes.md`](docs/hardware/nezha-integration-notes.md) · [`docs/hardware/raspberry-pi-5-pinout.md`](docs/hardware/raspberry-pi-5-pinout.md).
 
-## SSH Access to Raspberry Pi 5
+### Safety Hazards
 
-The Raspberry Pi is configured for key-based authentication. Connect via SSH alias:
+- Supply **12V** to the NeZha board; reversed polarity will destroy the board.
+- Never power the Raspberry Pi from both NeZha `5V` (`Pin 2`/`Pin 4`) and USB-C simultaneously.
+- Keep the I2C bus at or below **200 kHz**.
+- Address `0x40` conflicts with the default PCA9685 PWM HAT address.
+- Never plug a 2-pin motor lead into a 4-pin encoder header.
+- Lift all wheels off the ground and keep an operator beside the power switch before motor/servo tests.
 
-```bash
-ssh carpi
-```
+---
 
-or explicitly:
+## Project Status
 
-```bash
-ssh dannypi@danny-raspberrypi5-8gram-225gssd.local
-```
-
-**Authentication:** Ed25519 key (`~/.ssh/id_ed25519`), not password.  
-**User:** `dannypi`  
-**Hostname:** `danny-raspberrypi5-8gram-225gssd.local` (mDNS, requires local network)
-
-After connecting, navigate to the project:
-
-```bash
-cd /Volumes/KLEVV-4T-1/Danny/Car-and-Robotic-Arm
-```
-
-or if that's not mounted, clone the repo:
-
-```bash
-git clone https://github.com/jason660519/Car-and-Robotic-Arm.git
-cd Car-and-Robotic-Arm
-uv sync
-```
+| Subsystem | Status | Reference |
+|---|---|---|
+| NeZha I2C driver port | Verified on Pi 5 hardware (`0x40`, reset, LEDs, `Errno 121` retry) | [ADR 0004](docs/adr/0004-nezha-python-driver-port.md) |
+| Motor mapping & drive | Verified (`M1`-`M4`, `INVERTED_MOTORS={2, 3}`, floor drive passed) | [`2026-07-30-first-drive.md`](docs/progress/2026-07-30-first-drive.md) |
+| IMX500 AI Camera | Intrinsics, undistortion, detection, and wall-tag pose verified | [`2026-08-14-vision-room-anchor.md`](docs/progress/2026-08-14-vision-room-anchor.md) |
+| HC-SR04 Ultrasonic | Wiring, timing, and dry-run vision fusion verified | [`hc-sr04-ultrasonic-sensor.md`](docs/hardware/hc-sr04-ultrasonic-sensor.md) |
+| IR 4-ch tracking | Channel order, polarity, 16-state table & route sequencer implemented; reverse recovery pending live test | [`tasks/ir-sensor-tracking/`](tasks/ir-sensor-tracking/README.md) |
+| AprilTag localization | Tag map generator, self-calibration, and pose validator ready | [ADR 0003](docs/adr/0003-landmark-localization-task1.md) |
+| COLMAP SfM mapping | Pipeline & scale anchoring implemented; textured room run next | [ADR 0002](docs/adr/0002-visual-sfm-mapping-route.md) |
+| Robotic arm | Ongoing mechanical rework due to damaged brackets/parts | `src/carbot/servo.py` |
 
 ---
 
 ## Quick Start
 
-Run the examples in order. Scripts `01`, `05`-`06`, `08`, and `12`-`15` are safe to run over SSH
-(no motors or servos move); motor-moving scripts (`02`-`04`, `07`, `09`-`11`) require an operator
-standing beside the robot who can cut main power instantly. Run `14` before any motion test.
-
-Script names are `NN_<tool>_<function>.py`, so the filename tells you which hardware it drives —
-`cam` (IMX500), `sonar` (HC-SR04), `ir` (IR tracing sensor), `motor`, `servo`, `i2c`, `power`. See
-[CONVENTIONS.md §3.6](CONVENTIONS.md#36-runnable-scripts-in-examples-nn_tool_function_modepy).
-
-| # | Script | What it checks | Run with | Safety |
-|---|---|---|---|---|
-| 01 | `examples/01_i2c_probe.py` | I2C link to the NeZha driver board at `0x40`, reset command, head LED path | `uv run python examples/01_i2c_probe.py` | ✅ No moving parts |
-| 02 | `examples/02_motor_check.py` | Wheel → motor port mapping (`M1`-`M4`) and forward/reverse direction | `uv run python examples/02_motor_check.py` | ⚠️ Lift the car, operator beside it |
-| 03 | `examples/03_motor_drive.py` | Minimal differential-drive movement on the ground | `uv run python examples/03_motor_drive.py` | ⚠️ Low speed, operator beside it |
-| 04 | `examples/04_servo_check.py` | Arm servos `S2`-`S4`, one channel at a time | `uv run python examples/04_servo_check.py` | ⚠️ Operator beside it |
-| 05 | `examples/05_ai_camera_check.py` | AI Camera (IMX500) detected, picamera2 capture, models listed; `--photo` saves a still, `--inference` runs an on-sensor object-detection pass (first run uploads the model to the camera — takes a few minutes) | `python3 examples/05_ai_camera_check.py --photo` | ✅ No moving parts (use system interpreter, not `uv`) |
-| 06 | `examples/06_ultrasonic_avoidance.py` | HC-SR04 obstacle detector: distance readings + obstacle warning; `--trials`/`--threshold` to tune | `python3 examples/06_ultrasonic_avoidance.py` | ✅ No moving parts |
-| 07 | `examples/07_sonar_avoidance_drive.py` | Closed-loop avoidance: HC-SR04 drives the car (forward / stop + spin); `--dry-run` tests the sensor loop only | `PYTHONPATH=src python3 examples/07_sonar_avoidance_drive.py` | ⚠️ Operator beside it; lifted by default, `--ground` for a floor run |
-| 08 | `examples/08_battery_check.py` | Battery / power health: `EXT5V_V`, `get_throttled` bits (live vs since-boot), temperature | `PYTHONPATH=src python3 examples/08_battery_check.py` | ✅ No moving parts |
-| 09 | `examples/09_sonar_room_scan.py` | Room spin-scan (M1): logs the HC-SR04 polar distance profile while the car spins; one frame of the mapping loop | `PYTHONPATH=src python3 examples/09_sonar_room_scan.py` | ⚠️ Operator beside it (lifted or floor) |
-| 10 | `examples/10_sonar_motion_calibrate.py` | Drive-speed and spin calibration with the HC-SR04; honours `--spin-seconds`/`--spin-speed`; confirms before constructing `Car()` | `PYTHONPATH=src python3 examples/10_sonar_motion_calibrate.py` | ⚠️ Operator beside it (lifted or floor) |
-| 11 | `examples/11_sonar_explore_mapping.py` | M3 exploration loop: spin-scan -> ICP -> grid -> small step; `--spin-speed`/`--drive-speed` separated | `PYTHONPATH=src python3 examples/11_sonar_explore_mapping.py` | ⚠️ Operator beside it (lifted or floor) |
-| 12 | `examples/12_cam_apriltag_pose.py` | Static AprilTag 36h11 metric pose and undistorted image | `PYTHONPATH=src python3 examples/12_cam_apriltag_pose.py` | ✅ No moving parts |
-| 13 | `examples/13_cam_room_pose.py` | Five-frame ChArUco + AprilTag fixed-wall room pose with outlier rejection and JSON output | `PYTHONPATH=src python3 examples/13_cam_room_pose.py --anchor-height-cm 14.65` | ✅ No moving parts |
-| 14 | `examples/14_all_sensors_preflight_check.py` | No-motion preflight: camera, I2C, HC-SR04, power, encoders — run before any motion test | `PYTHONPATH=src python3 examples/14_all_sensors_preflight_check.py` | ✅ No moving parts |
-| 15 | `examples/15_cam_gate_b_pose_log.py` | Gate B manual-reposition pose log: per-location repeatability + displacement vs tape | `PYTHONPATH=src python3 examples/15_cam_gate_b_pose_log.py --anchor-height-cm 14.65` | ✅ No moving parts (operator moves the car by hand) |
-| 16 | `examples/16_cam_room_capture.py` | Room sweep of stills for Structure-from-Motion (push the stopped car; capture every `--interval` s) | `PYTHONPATH=src python3 examples/16_cam_room_capture.py --duration 90` | ✅ No moving parts (operator pushes the car) |
-| 17 | `examples/17_cam_patrol_capture.py` | Roomba-style random-bounce patrol + capture (superseded by planned vision fusion) | `PYTHONPATH=src python3 examples/17_cam_patrol_capture.py --frames 150` | ⚠️ Operator beside it |
-| 18 | `examples/18_sonar_wall_follow_capture.py` | Single-sonar wall-following patrol + capture (same sonar limitation) | `PYTHONPATH=src python3 examples/18_sonar_wall_follow_capture.py --frames 150` | ⚠️ Operator beside it |
-| 20 | `examples/20_cam_detection_check.py` | IMX500 on-sensor object detection for visual avoidance (`OBSTACLE AHEAD`) | `PYTHONPATH=src python3 examples/20_cam_detection_check.py` | ✅ No moving parts |
-| 21 | `examples/21_cam_dual_mode_check.py` | Camera experiments for the patrol: compares `single`/`switch`/`restart` capture modes, and sweeps auto-exposure settings ranked by repeatable keypoints | `PYTHONPATH=src python3 examples/21_cam_dual_mode_check.py` | ✅ No moving parts |
-| 22 | `examples/22_cam_sonar_patrol_capture.py` | Vision + sonar fused patrol with 2028×1520 SfM capture — avoids the chairs a single sonar cannot see | `PYTHONPATH=src python3 examples/22_cam_sonar_patrol_capture.py --dry-run --frames 10` | ⚠️ Operator beside it (`--dry-run` is safe) |
-| 23 | `examples/23_cam_spin_rate_check.py` | Measures the real spin rate and startup dead time from the camera's own view — no protractor, no encoders | `PYTHONPATH=src python3 examples/23_cam_spin_rate_check.py --speed 200` | ⚠️ Operator beside it |
-| 24 | `examples/24_cam_linear_speed_check.py` | Measures forward and reverse travel distance against a wall AprilTag | `PYTHONPATH=src python3 examples/24_cam_linear_speed_check.py --speed 200` | ⚠️ Operator beside it (drives toward a wall) |
-| 25 | `examples/25_cam_line_follow_capture.py` | Line-follow capture + overlay: confirms the green cross sits on the real 2 cm line (Gate A) | `PYTHONPATH=src python3 examples/25_cam_line_follow_capture.py` | ✅ No moving parts |
-| 26 | `examples/26_cam_line_follow_drive.py` | Closed-loop line-follow drive with auto ground-view calibration (Gate B) | `printf "yes\n" \| PYTHONPATH=src python3 examples/26_cam_line_follow_drive.py --duration 8 --speed 150` | ⚠️ Operator beside it |
-| 27 | `examples/27_cam_ground_view_calibrate.py` | Bird's-eye (ground-view) homography calibration from a measured rectangle or flat ChArUco | `PYTHONPATH=src python3 examples/27_cam_ground_view_calibrate.py --auto --size-m 0.10,0.05` | ✅ No moving parts |
-| 29 | `examples/29_cam_route_nav_drive.py` | Task-1 route drive: vision-driven nav state machine, route plan advisory only | `PYTHONPATH=src python3 examples/29_cam_route_nav_drive.py --dry-run --duration 10` | ⚠️ Operator beside it (`--dry-run` is safe) |
-| 30 | `examples/30_cam_motion_calibrate.py` | Time-based motion model calibration (no encoders): forward speed + spin rate | `PYTHONPATH=src python3 examples/30_cam_motion_calibrate.py --mode forward --seconds 1.0` | ⚠️ Operator beside it (car drives/spins) |
-| 31 | `examples/31_cam_ground_tag_pose.py` | Ground AprilTag pose check: camera (x, y, heading) in the map frame from flat tags (Phase 0 of landmark localization) | `PYTHONPATH=src python3 examples/31_cam_ground_tag_pose.py --tag-map scratch/landmarks/task1-tag-map.json` | ✅ No moving parts |
-| 32 | `examples/32_cam_tag_nav_drive.py` | Task-1 route drive with AprilTag-supervised black-line navigation | `PYTHONPATH=src python3 examples/32_cam_tag_nav_drive.py --dry-run --duration 10` | ⚠️ Operator beside it (`--dry-run` is safe) |
-| 33 | `examples/33_cam_tag_self_calibrate.py` | Self-calibrates camera intrinsics from the Task-1 map's AprilTags (the 2026-08-14 factory intrinsics are unusable for tag localization) | `PYTHONPATH=src python3 examples/33_cam_tag_self_calibrate.py` | ✅ No moving parts |
-| 34 | `examples/34_cam_tag_view_collect.py` | Captures AprilTag corners for camera self-calibration while the operator rotates the car 360° by hand | `PYTHONPATH=src python3 examples/34_cam_tag_view_collect.py` | ✅ No moving parts (operator turns the car by hand) |
-| 35 | `examples/35_cam_object_id_check.py` | Times and grades the IMX500 on-sensor object detector for a one-shot "what's on the table" check | `PYTHONPATH=src python3 examples/35_cam_object_id_check.py` | ✅ No moving parts |
-| 36 | `examples/36_ir_tracing_check.py` | Yahboom 4-channel IR tracing sensor check, uniform 1=black / 0=white readout | `PYTHONPATH=src python3 examples/36_ir_tracing_check.py` | ✅ No moving parts (safe over SSH) |
-| 37 | `examples/37_map1_motor_test.py` | Map1 low-speed motor verification with wheels lifted | `PYTHONPATH=src python3 examples/37_map1_motor_test.py --dry-run` | ⚠️ Wheels must be lifted or chassis secured, operator beside it |
-| 38 | `examples/38_map1_cam_line_follow.py` | Map1 circular-track drive by downward camera only (no IR sensor) — IR-sensor version is `39` | `PYTHONPATH=src python3 examples/38_map1_cam_line_follow.py --dry-run --duration 10` | ⚠️ Operator beside it (`--dry-run` is safe) |
-| 39 | `examples/39_map1_ir_line_follow.py` | Map1 circular-track drive by 4-channel IR sensor only (no camera), plus scripted junction turns; `--laps N` stops at the T junction closing lap N | `PYTHONPATH=src python3 examples/39_map1_ir_line_follow.py --dry-run --duration 30` | ⚠️ Operator beside it (`--dry-run` is safe) |
-| 40 | `examples/40_motor_spin_duration_check.py` | Finds the real spin duration for one target turn angle, on the real track surface | `PYTHONPATH=src python3 examples/40_motor_spin_duration_check.py --speed 150 --duration-s 2.24 --direction right` | ⚠️ Operator beside it |
-| 41 | `examples/41_motor_spin_angle_sweep.py` | Sweeps spin duration vs. actual turned angle (operator reports each angle by eye) to (re)fit `spin_rate_deg_per_s`/`spin_dead_time_s` | `PYTHONPATH=src python3 examples/41_motor_spin_angle_sweep.py --speed 150` | ⚠️ Operator beside it, reads and types each angle |
-| 42 | `examples/42_ir_geometry_sweep.py` | Measures the IR bar's physical sensor layout by sweeping a black strip across it | `PYTHONPATH=src python3 examples/42_ir_geometry_sweep.py` | ✅ No moving parts (safe over SSH) |
-
-Expected results (verified on this build, 2026-08):
-
-- `01` prints `✓ Probe finished successfully`.
-- `02` runs each motor forward then reverse for 1 s; all four wheels move, matching
-  `src/carbot/config.py` (`M1`=rear-left, `M2`=rear-right, `M3`=front-right, `M4`=front-left,
-  `INVERTED_MOTORS={2, 3}`).
-- `03` performs a short low-speed differential-drive run.
-- `04` sweeps each arm servo through a small range with the operator watching.
-- `05` prints `All checks passed` and (with `--photo`) writes `/tmp/ai-camera-check.jpg`.
-- `06` prints an average distance in cm and warns when it drops below the obstacle threshold.
-- `07` prints one `clear`/`OBSTACLE` decision per loop; `--dry-run` never drives motors.
-- `08` prints `✓ Power health OK.` when `EXT5V_V >= 4.8 V` with no **live** throttle bits.
-  In `get_throttled` the low nibble (`0x1`/`0x2`/`0x4`/`0x8`) is the live state and bits
-  16-19 (`0x10000`+) are sticky since-boot history. Only a live bit means fix the power
-  supply before motor tests; a since-boot bit prints as `[INFO]` because it stays set
-  until reboot.
-- `21` reports `Use mode 'single' in the fused patrol.` — the IMX500 delivers inference
-  frames and 2028×1520 stills from one configuration, so no mode switching is needed.
-  Its exposure sweep ranks settings by *repeatable* keypoints (matched across two captures
-  of the same scene), not raw counts, because analogue gain manufactures keypoints out of
-  sensor noise: `ev+1.5` reports 21% more raw keypoints than the default at gain 15.5 while
-  matching fewer of them. `long-shutter+spot` wins at gain 4.0, but its 97 ms shutter still
-  has to be proven sharp on a car that has only just stopped.
-- `22 --dry-run` reads the sonar and the detector and prints one fused `clear`/`BLOCKED`
-  decision per step without sending any motor command. Raise `--obstacle-cm` above the
-  measured distance to exercise the sonar branch, or lower `--threshold` to exercise the
-  vision branch, before any supervised run.
-- `12` detects AprilTag ID 0 using its measured 70 mm black square and writes annotated and
-  undistorted images under `/tmp`.
-- `13` requires the measured, fixed wall targets documented in
-  [`docs/progress/2026-08-14-vision-room-anchor.md`](docs/progress/2026-08-14-vision-room-anchor.md),
-  then writes `/tmp/room-pose.json` and `/tmp/room-pose.jpg`.
-
-## Working From a Mac
-
-The code runs on the Raspberry Pi, not on your laptop — only the Pi is wired to the NeZha board
-over I2C. [docs/setup/mac-to-raspberry-pi-access.md](docs/setup/mac-to-raspberry-pi-access.md)
-covers how to reach it:
-
-| Method | Use it for |
-|---|---|
-| **SSH** | Terminal work — `git`, `uv`, running the examples. The everyday default. |
-| **[Raspberry Pi Connect](https://connect.raspberrypi.com)** | Reaching the Pi from outside your home network, through a browser. Free for personal use. |
-| **VNC** | The graphical desktop over the local network. |
-| **[Deskflow](docs/setup/deskflow-macos-raspberrypi.md)** | Sharing one keyboard and mouse across a Mac and a Pi on the same desk. |
-
-### SSH Quick Reference (this build)
-
-| Parameter | Value |
-|---|---|
-| Username | `dannypi` |
-| mDNS hostname | `danny-raspberrypi5-8gram-225gssd.local` |
-| Current IP | `192.168.1.27` — DHCP assigned, can change; prefer the hostname |
-
-Set up passwordless login once — run these **on the Mac** (enter the Pi password when prompted):
+### 1. Offline Development & Verification (No Hardware Required)
 
 ```bash
-ssh-copy-id dannypi@danny-raspberrypi5-8gram-225gssd.local
+git clone https://github.com/jason660519/Car-and-Robotic-Arm.git
+cd Car-and-Robotic-Arm
 
-cat >> ~/.ssh/config <<'EOF'
+# Python tests & lint (managed with uv)
+uv sync --extra vision
+uv run ruff check src tests
+uv run pytest -q
 
-Host carpi
-    HostName danny-raspberrypi5-8gram-225gssd.local
-    User dannypi
-EOF
+# Bilingual portfolio site (managed with npm)
+npm ci
+python3 scripts/check_inventory_data.py
+npm run build
+npm run dev   # http://localhost:4321/Car-and-Robotic-Arm/
 ```
 
-After that, `ssh carpi` connects directly:
+### 2. Raspberry Pi 5 Hardware Bring-Up
+
+Follow [`docs/setup/raspberry-pi-first-run.md`](docs/setup/raspberry-pi-first-run.md) and [`docs/setup/mac-to-raspberry-pi-access.md`](docs/setup/mac-to-raspberry-pi-access.md), then run the categorized scripts in [`examples/README.md`](examples/README.md):
 
 ```bash
-ssh carpi 'whoami && hostname -I'
+uv run python examples/01_i2c_probe.py                               # Safe: I2C probe (no motion)
+PYTHONPATH=src python3 examples/14_all_sensors_preflight_check.py    # Safe: unified preflight (no motion)
+uv run python examples/02_motor_check.py                             # Lift wheels; operator beside robot
+PYTHONPATH=src python3 examples/39_map1_ir_line_follow.py --dry-run  # Safe: IR route dry-run
 ```
 
-Power health checks — run on the Pi (e.g. via `ssh carpi`):
+---
 
-```bash
-vcgencmd get_throttled                # 0x0 = healthy; low nibble = throttling now, bits 16-19 = since boot
-sudo vcgencmd pmic_read_adc EXT5V_V   # expect >= 4.8V when fed by the battery pack
-```
-
-Read the safety section before running anything remotely: the motor and servo scripts assume an
-operator standing within reach of the main power switch.
-
-## Repository Layout
+## Repository Structure
 
 | Path | Purpose |
 |---|---|
-| [CONVENTIONS.md](CONVENTIONS.md) | File placement and naming rules for this repository |
-| [docs/hardware/](docs/hardware/) | NeZha protocol notes, Raspberry Pi pinout, integration notes |
-| [docs/setup/](docs/setup/) | Setup and bring-up guides |
-| [docs/adr/](docs/adr/) | Architecture decision records — site architecture, SfM mapping route, landmark localization, the NeZha driver port |
-| [src/carbot/](src/carbot/) | Python driver and control code |
-| [examples/](examples/) | Runnable hardware verification scripts |
-| [site/](site/) | Astro source for the project website |
-| [assets/](assets/) | Photos, diagrams, and other project assets |
-| [vendor/](vendor/) | Vendor material kept for reference |
+| [`src/carbot/`](src/carbot/) | Core Python package (27 modules: drivers, perception, mapping, navigation) |
+| [`tests/`](tests/) | 25 pytest suites (551 offline unit tests with hardware fakes) |
+| [`examples/`](examples/README.md) | 40 hardware verification & demo scripts (`NN_<tool>_<function>.py`) |
+| [`scripts/`](scripts/README.md) | Calibration, AprilTag sheet, SfM runner, and dataset validation tools |
+| [`docs/`](docs/README.md) | Architecture decisions, protocol specs, setup guides, and 22 progress logs |
+| [`tasks/`](tasks/) | Active task specs and run books (IR tracking, 3D mapping, camera inference) |
+| [`site/`](site/) | Astro source for the bilingual GitHub Pages engineering portfolio |
+| [`assets/`](assets/) | Curated build/inventory photos and mechanical reference diagrams |
+| [`vendor/`](vendor/) | Read-only vendor SDKs (`Arduino`, `STM32`, `C51`) and hardware manuals |
+| [`CONVENTIONS.md`](CONVENTIONS.md) | Repository archiving, naming, and safety conventions |
 
-## Website
+---
 
-```bash
-npm install
-npm run dev
-```
+## Future R&D & Collaboration
 
-Local preview:
-<http://localhost:4321/Car-and-Robotic-Arm/>
+- **Exploration (Micro Duck / GTC 2026 -> Construction Robotics)**: While Hugging Face's open-source bipedal robot Micro Duck (demonstrated during NVIDIA CEO Jensen Huang's GTC 2026 keynote) is a companion/demo platform, I evaluated adapting that learned-motion workflow toward **field-deployable 4-wheel construction robots** combining a rugged mobile base with a robotic arm.
+- **Due Diligence Outcome (Paused)**: Achieving construction-grade reliability requires large-scale real-world actuator data collection, sim-to-real iteration, and substantial GPU compute beyond a self-funded prototype budget. The policy-training branch is intentionally paused so development stays grounded in the verified driver, perception, localization, and safety foundation.
+- **Open to Compute-Backed Productization & Roles**: With the hardware-to-software stack, driver port, and 551 offline tests already proven, I am confident in taking a customized **4-wheel + robotic-arm AI construction robot product line** from prototype to field deployment given dedicated GPU compute and R&D funding. I am currently looking for robotics engineering roles — interested founders and hiring managers are welcome to reach out via [GitHub](https://github.com/jason660519).
 
-The website includes both bilingual and English routes. Architecture notes are recorded in
-[ADR 0001](docs/adr/0001-static-site-architecture.md).
+### A Quick Note to the Yourfun (NeZha Board) Team
 
-## Safety Notes
+Hey Yourfun team — if you ever stumble across this repo: I had a great time porting your NeZha board to Raspberry Pi 5, and I'd love to help you open up the Raspberry Pi market with an official Python SDK and examples. Feel free to say hi on [GitHub](https://github.com/jason660519)!
 
-- The NeZha board must be powered from **12V**. Reversed polarity can destroy the board.
-- If the board's `5V` rail powers the Raspberry Pi through `Pin 2` or `Pin 4`, do **not**
-  connect USB-C power to the Raspberry Pi at the same time.
-- Keep the I2C clock at or below **200kHz**. Raspberry Pi defaults to 100kHz, which is correct.
-- Lift the car so all wheels are off the ground before the first motor test.
+給有方機器人（哪吒主板）團隊的老闆：如果剛好看到這個專案，我已經幫哪吒主板寫好 Raspberry Pi 5 的 Python 驅動，很樂意一起幫你們開拓 Raspberry Pi 市場，歡迎隨時透過 [GitHub](https://github.com/jason660519) 打聲招呼！
+
+---
+
+## License
+
+MIT — see [`LICENSE`](LICENSE). Third-party files under `vendor/` remain under their original vendor terms and are kept read-only for traceability.

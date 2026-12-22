@@ -13,10 +13,10 @@
 
 ## Read First
 
-1. [`docs/progress/2026-08-14-visual-mapping-and-patrol.md`](progress/2026-08-14-visual-mapping-and-patrol.md) — today's work and every pitfall.
-2. [`docs/adr/0002-visual-sfm-mapping-route.md`](adr/0002-visual-sfm-mapping-route.md) — the route decision (visual SfM, no manual extrinsics).
+1. [`docs/progress/2026-08-14-visual-mapping-and-patrol.md`](../progress/2026-08-14-visual-mapping-and-patrol.md) — today's work and every pitfall.
+2. [`docs/adr/0002-visual-sfm-mapping-route.md`](../adr/0002-visual-sfm-mapping-route.md) — the route decision (visual SfM, no manual extrinsics).
 3. [`docs/handoff-2026-08-14-vision-to-mapping.md`](handoff-2026-08-14-vision-to-mapping.md) — earlier architecture and gates.
-4. [AGENTS.md](../AGENTS.md) and [CONVENTIONS.md](../CONVENTIONS.md).
+4. [AGENTS.md](../../AGENTS.md) and [CONVENTIONS.md](../../CONVENTIONS.md).
 
 `vendor/` is read-only. Motor-moving scripts run only with an operator beside
 the car able to cut power. Do not commit/push unless asked.
@@ -50,7 +50,7 @@ Write the fused patrol loop. Two parts:
 ### A. Camera-mode switching (the hard part)
 
 > **Superseded — do not build this.** Measured in
-> [`progress/2026-08-14-camera-modes-exposure-and-preflight-fix.md`](progress/2026-08-14-camera-modes-exposure-and-preflight-fix.md):
+> [`progress/2026-08-14-camera-modes-exposure-and-preflight-fix.md`](../progress/2026-08-14-camera-modes-exposure-and-preflight-fix.md):
 > the IMX500 delivers the inference tensor *and* 2028×1520 stills from a single
 > configuration (5/5 frames, 0.05 s per capture). No mode switching is needed.
 > The rest of this section is kept as the record of what was assumed.

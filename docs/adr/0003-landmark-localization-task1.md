@@ -3,7 +3,7 @@
 - **Status**: adopted
 - **Date**: 2026-08-16
 - **Supersedes**: the heuristic-pile-up direction in
-  [`docs/handoff-2026-08-16-line-follow.md`](../handoff-2026-08-16-line-follow.md)
+  [`docs/handoffs/handoff-2026-08-16-line-follow.md`](../handoffs/handoff-2026-08-16-line-follow.md)
   (its Gates B+/C/D remain the acceptance gates, but junction decisions no
   longer come from dark-strip heuristics alone)
 

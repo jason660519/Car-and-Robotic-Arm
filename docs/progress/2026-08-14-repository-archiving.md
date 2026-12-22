@@ -2,7 +2,7 @@
 
 Related files: [archiving and naming conventions](../../CONVENTIONS.md),
 [vision room-anchor progress](2026-08-14-vision-room-anchor.md),
-[vision-to-mapping handoff](../handoff-2026-08-14-vision-to-mapping.md),
+[vision-to-mapping handoff](../handoffs/handoff-2026-08-14-vision-to-mapping.md),
 [robot-base research](../robot-base-platform-research.md), and
 [project terminology](../project-terminology.md).
 
@@ -73,7 +73,7 @@ did not change those hardware examples.
 ## Follow-up
 
 1. Resolve the existing Ruff findings in examples 06–08 as a separate behavior-reviewed change.
-2. Follow `docs/handoff-2026-08-14-vision-to-mapping.md` and implement mapping Gate A without moving
+2. Follow `docs/handoffs/handoff-2026-08-14-vision-to-mapping.md` and implement mapping Gate A without moving
    the robot.
 3. Keep future session evidence in the canonical `scratch/` layout and add a dated progress log
    before each development-session commit.

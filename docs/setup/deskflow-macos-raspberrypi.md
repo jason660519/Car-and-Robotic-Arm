@@ -60,7 +60,7 @@ Open `Deskflow.app` and navigate to **System Settings → Privacy & Security**:
 ### 1.4 Configure as Server
 
 - Launch Deskflow → Select **"Use this computer's keyboard and mouse (make this computer the server)"**.
-- The app header will display a `Suggested IP`. Note down this IP address (e.g., `192.168.1.246`), as it will be needed on the Client side.
+- The app header will display a `Suggested IP`. Note down this IP address (e.g., `<mac-ip>`), as it will be needed on the Client side.
 - If you want to confirm the Mac's Wi-Fi IP address from Terminal, you can also run:
 
 ```bash
@@ -96,11 +96,11 @@ ssh <username>@<raspberry_pi_ip>
 ssh <username>@raspberrypi.local
 ```
 
-Example commands from this documented setup:
+Example commands from a typical local setup:
 
 ```bash
-ssh dannypi@192.168.1.27
-ssh jasonmacbbookpro@192.168.1.246
+ssh <pi-user>@<pi-ip>
+ssh <mac-user>@<mac-ip>
 ```
 
 ### 2.2 Install Flatpak and Deskflow
@@ -206,10 +206,10 @@ vcgencmd get_throttled
 Example output from this documented setup:
 
 ```bash
-dannypi@Danny-Raspberrypi5-8gram-225gssd:~ $ vcgencmd pmic_read_adc EXT5V_V
+<pi-user>@<pi-host>:~ $ vcgencmd pmic_read_adc EXT5V_V
 EXT5V_V volt(24)=4.85616000V
 
-dannypi@Danny-Raspberrypi5-8gram-225gssd:~ $ vcgencmd get_throttled
+<pi-user>@<pi-host>:~ $ vcgencmd get_throttled
 throttled=0x0
 ```
 

@@ -6,9 +6,7 @@ interface Props {
   locale: Locale;
   title: string;
   description?: string;
-  /** 目前頁面，用來標示導覽列的 active 狀態 */
-  page?: 'home' | 'inventory' | 'assembly';
-  /** 對應的另一語系頁面路徑（不含語系前綴） */
+  page?: 'home' | 'engineering' | 'inventory' | 'assembly';
   altPath?: string;
 }
 
@@ -16,9 +14,11 @@ const { locale, title, description = '', page, altPath = '' } = Astro.props;
 const tr = t(locale);
 const other: Locale = locale === 'zh' ? 'en' : 'zh';
 const faviconHref = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
+const repoUrl = 'https://github.com/jason660519/Car-and-Robotic-Arm';
 
 const nav = [
   { key: 'home', label: tr('nav.home'), path: '' },
+  { key: 'engineering', label: tr('nav.engineering'), path: 'engineering' },
   { key: 'inventory', label: tr('nav.inventory'), path: 'inventory' },
   { key: 'assembly', label: tr('nav.assembly'), path: 'assembly-guide' },
 ] as const;
@@ -34,9 +34,15 @@ const nav = [
     <link rel="icon" href={faviconHref} />
   </head>
   <body>
-    <nav class="site-nav">
+    <nav class="site-nav" aria-label="Primary navigation">
       <a class="site-nav__brand" href={href(locale)}>
-        <span class="site-nav__logo">⚡</span>
+        <span class="site-nav__logo" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2" />
+            <rect x="9" y="9" width="6" height="6" />
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+          </svg>
+        </span>
         <span>{tr('site.title')}</span>
       </a>
       <div class="site-nav__links">
@@ -50,7 +56,9 @@ const nav = [
             </a>
           ))
         }
-        <a class="site-nav__lang" href={href(other, altPath)}>🌐 {tr('nav.switch')}</a>
+        <a class="site-nav__lang" href={href(other, altPath)}>
+          {tr('nav.switch')}
+        </a>
       </div>
     </nav>
 
@@ -58,8 +66,10 @@ const nav = [
 
     <footer class="site-footer">
       <p>
-        {tr('site.subtitle')} ·
-        <a href="https://github.com/jason660519/Car-and-Robotic-Arm">GitHub</a>
+        Jason · CarBot Robotics Portfolio ·
+        <a href={repoUrl} target="_blank" rel="noreferrer">GitHub</a> ·
+        <a href={`${repoUrl}/tree/main/docs/adr`} target="_blank" rel="noreferrer">ADRs</a> ·
+        <a href={`${repoUrl}/blob/main/LICENSE`} target="_blank" rel="noreferrer">MIT License</a>
       </p>
     </footer>
 
@@ -72,7 +82,6 @@ const nav = [
       :global(body) {
         min-height: 100vh;
         background-color: var(--bg-dark);
-        /* 原本只在庫存頁的環境光暈，改成全站共用 */
         background-image:
           radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
           radial-gradient(circle at 85% 85%, rgba(99, 102, 241, 0.08) 0%, transparent 40%);
@@ -114,6 +123,7 @@ const nav = [
         height: 32px;
         border-radius: var(--radius-sm);
         background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+        color: #fff;
       }
       .site-nav__links {
         display: flex;
@@ -141,9 +151,11 @@ const nav = [
       }
       .site-nav__lang {
         border: 1px solid var(--border-color);
+        font-weight: 500;
       }
       .site-footer {
-        padding: 2.5rem 1.5rem;
+        margin-top: 3rem;
+        padding: 2.25rem 1.5rem;
         border-top: 1px solid var(--border-color);
         color: var(--text-muted);
         font-size: 0.85rem;
@@ -151,6 +163,10 @@ const nav = [
       }
       .site-footer a {
         color: var(--accent-cyan);
+        text-decoration: none;
+      }
+      .site-footer a:hover {
+        text-decoration: underline;
       }
     </style>
   </body>

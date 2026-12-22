@@ -3,6 +3,12 @@ import { Image } from 'astro:assets';
 import { asset } from '../lib/images';
 import modules from '../data/modules.json';
 import guide from '../data/assembly-guide.json';
+import {
+  ARCHITECTURE_LAYERS,
+  FUTURE_RESEARCH,
+  PROJECT_STATS,
+  REPO_URL,
+} from '../data/engineering';
 import { href, t, type Locale } from '../i18n/ui';
 
 interface Props {
@@ -16,146 +22,94 @@ const stepCount = guide.sections.reduce((n, s) => n + s.steps.length, 0);
 const photoCount = new Set(modules.flatMap((m) => m.images)).size;
 const heroImage = asset('assets/assembly/021_RobotCar_With_RoboticArm_Combined.jpg');
 
-const hardware = zh
-  ? [
-      ['主控', 'Raspberry Pi 5'],
-      ['驅動板', '有方機器人 NeZha 總線驅動板（I2C 0x40）'],
-      ['底盤', '大聖多形態小車（ABS），N20 馬達 ×4'],
-      ['電池', 'HXS 18650 11.1V 1200mAh'],
-    ]
-  : [
-      ['Controller', 'Raspberry Pi 5'],
-      ['Motor driver', 'YOURFUN NeZha bus driver board (I2C 0x40)'],
-      ['Chassis', 'Dasheng multi-form car (ABS), 4× N20 motors'],
-      ['Battery', 'HXS 18650 11.1V 1200mAh'],
-    ];
-
-const cards = zh
-  ? [
-      {
-        icon: '🧩',
-        title: '零件庫存',
-        desc: `${modules.length} 個模組、${photoCount} 張實體照片，含規格、接線與程式範例。`,
-        path: 'inventory',
-      },
-      {
-        icon: '🔧',
-        title: '組裝指南',
-        desc: `${guide.sections.length} 個章節、${stepCount} 個步驟，逐頁對照原廠說明書。`,
-        path: 'assembly-guide',
-      },
-    ]
-  : [
-      {
-        icon: '🧩',
-        title: 'My Inventory and Tools',
-        desc: `${modules.length} modules and ${photoCount} photos, with specs, wiring and code samples.`,
-        path: 'inventory',
-      },
-      {
-        icon: '🔧',
-        title: 'Assembly Guide',
-        desc: `${guide.sections.length} sections, ${stepCount} steps, page-by-page against the vendor manual.`,
-        path: 'assembly-guide',
-      },
-    ];
-
-const warnings = zh
-  ? [
-      '驅動板需 12V 供電，正負極接反會燒板。',
-      '驅動板的 5V 餵給 Pi 時，絕對不可同時接 Pi 的 USB-C —— 原廠手冊明文禁止雙電源。',
-      'I2C 速率不得超過 200kHz。Pi 預設 100kHz，不要調 i2c_arm_baudrate。',
-      '馬達的 2 孔接頭插進 4 孔編碼器接口會燒板。',
-      '第一次跑馬達請把車架空。',
-    ]
-  : [
-      'The driver board needs 12V. Reversed polarity destroys it.',
-      'When the board feeds 5V to the Pi, never also plug in the Pi USB-C — the vendor manual forbids dual supplies.',
-      'I2C must stay under 200kHz. The Pi defaults to 100kHz; do not raise i2c_arm_baudrate.',
-      'Plugging a 2-pin motor lead into the 4-pin encoder port will destroy the board.',
-      'Lift the wheels off the ground before the first motor run.',
-    ];
-
-const actions = zh
-  ? [
-      { label: '先看零件庫存', href: href(locale, 'inventory'), kind: 'primary' },
-      { label: '看組裝指南', href: href(locale, 'assembly-guide'), kind: 'secondary' },
-      {
-        label: 'GitHub Repo',
-        href: 'https://github.com/jason660519/Car-and-Robotic-Arm',
-        kind: 'ghost',
-      },
-    ]
-  : [
-      { label: 'Browse Inventory', href: href(locale, 'inventory'), kind: 'primary' },
-      { label: 'See Assembly Guide', href: href(locale, 'assembly-guide'), kind: 'secondary' },
-      {
-        label: 'GitHub Repo',
-        href: 'https://github.com/jason660519/Car-and-Robotic-Arm',
-        kind: 'ghost',
-      },
-    ];
-
 const quickFacts = zh
   ? [
-      { label: '收錄模組', value: `${modules.length}` },
-      { label: '實拍照片', value: `${photoCount}` },
-      { label: '組裝步驟', value: `${stepCount}` },
+      { value: PROJECT_STATS.pythonModules, label: 'Python 核心模組' },
+      { value: PROJECT_STATS.unitTests, label: '離線單元測試' },
+      { value: PROJECT_STATS.adrs, label: '架構決策紀錄' },
+      { value: `${modules.length}`, label: '實測硬體模組' },
     ]
   : [
-      { label: 'Modules tracked', value: `${modules.length}` },
-      { label: 'Real photos', value: `${photoCount}` },
-      { label: 'Assembly steps', value: `${stepCount}` },
+      { value: PROJECT_STATS.pythonModules, label: 'Python modules' },
+      { value: PROJECT_STATS.unitTests, label: 'Offline unit tests' },
+      { value: PROJECT_STATS.adrs, label: 'Architecture ADRs' },
+      { value: `${modules.length}`, label: 'Tracked hardware parts' },
     ];
 
-const statusCards = zh
+const exploreCards = zh
   ? [
       {
-        title: 'I2C 通訊已驗證',
-        body: 'Raspberry Pi 5 已成功在位址 0x40 偵測到 NeZha 驅動板，重設與 LED 控制都可正常運作。',
+        tag: '01 · Architecture',
+        title: '架構與技術深度案例',
+        desc: 'NeZha Arduino 轉 Python 驅動移植、AprilTag 6-DOF 定位、16 狀態 IR 導航與倒車重播、COLMAP SfM 建圖。',
+        path: 'engineering',
       },
       {
-        title: '四輪馬達對應完成',
-        body: 'M1 到 M4 的實際輪位與正反方向都已測過，程式中的馬達映射與反向設定已校正。',
+        tag: '02 · Hardware',
+        title: '硬體與感測器庫存',
+        desc: `${modules.length} 項模組、${photoCount} 張實拍照片，含規格參數、Raspberry Pi 5 接線表與範例程式。`,
+        path: 'inventory',
       },
       {
-        title: '第一次地面行駛通過',
-        body: '差速前進、後退、轉向與原地旋轉都完成驗證，也做過一次低速地面前進測試。',
-      },
-      {
-        title: '機械臂仍在調整',
-        body: '因部件損壞與相容性因素，機械臂部分目前保留彈性，整體仍以 Smart Car + Robotic 概念持續推進。',
+        tag: '03 · Build Log',
+        title: '機械與底盤組裝指南',
+        desc: `${guide.sections.length} 個章節、${stepCount} 個步驟，逐頁對照原廠說明書與機構組裝細節。`,
+        path: 'assembly-guide',
       },
     ]
   : [
       {
-        title: 'I2C communication verified',
-        body: 'The Raspberry Pi 5 successfully detected the NeZha board at address 0x40, including reset and LED checks.',
+        tag: '01 · Architecture',
+        title: 'Engineering & Case Studies',
+        desc: 'Arduino-to-Pi driver port, AprilTag 6-DOF localization, 16-state IR navigation with reverse replay, and COLMAP SfM mapping.',
+        path: 'engineering',
       },
       {
-        title: 'Wheel mapping confirmed',
-        body: 'All four motor ports were matched to the real wheel positions, and the direction fixes are already written back into code.',
+        tag: '02 · Hardware',
+        title: 'My Inventory',
+        desc: `${modules.length} tracked modules and ${photoCount} real photos with specs, Pi 5 pinouts, and wiring tables.`,
+        path: 'inventory',
       },
       {
-        title: 'First ground drive passed',
-        body: 'Forward, backward, turning, and spin tests all worked, followed by a short low-speed run on the floor.',
-      },
-      {
-        title: 'Robotic arm remains flexible',
-        body: 'Because of damaged parts and compatibility tradeoffs, the arm portion is still evolving while the smart car platform keeps moving forward.',
+        tag: '03 · Build Log',
+        title: 'Mechanical Assembly Guide',
+        desc: `${guide.sections.length} sections and ${stepCount} documented steps verified against the vendor manual.`,
+        path: 'assembly-guide',
       },
     ];
 
-const audienceNotes = zh
+const hardware = zh
   ? [
-      '有真實接線、實拍照片與測試結果，不只是概念圖。',
-      '把零件、文件、驗證腳本與網站整理在同一個 repo，比較適合追進度也方便重現。',
-      '保留專案調整與失敗紀錄，讓使用者看得出目前進度與下一步方向。',
+      ['主控運算', 'Raspberry Pi 5 (Linux /dev/i2c-1)'],
+      ['驅動板', '有方 NeZha 總線驅動板（I2C 0x40，已移植 Python 驅動）'],
+      ['移動底盤', '大聖多形態四輪底盤（4× N20 直流馬達）'],
+      ['視覺感知', 'Raspberry Pi AI Camera (IMX500)'],
+      ['距離與巡線', 'HC-SR04 超音波 + Yahboom 4 通道 IR 感測器'],
+      ['供電電池', 'HXS 18650 11.1V 1200mAh 鋰電池'],
     ]
   : [
-      'Built around real wiring notes, real photos, and verified test results rather than concept-only documentation.',
-      'Keeps parts, docs, verification scripts, and the project site in one repo so it is easier to follow and reproduce.',
-      'Shows the project honestly as it evolves, including constraints, tradeoffs, and the next steps.',
+      ['Controller', 'Raspberry Pi 5 (Linux /dev/i2c-1)'],
+      ['Motor driver', 'Yourfun NeZha bus board (I2C 0x40, Python driver port)'],
+      ['Chassis', 'Dasheng 4-wheel platform (4× N20 DC motors)'],
+      ['Vision', 'Raspberry Pi AI Camera (IMX500)'],
+      ['Range / line', 'HC-SR04 ultrasonic + Yahboom 4-channel IR array'],
+      ['Power', 'HXS 18650 11.1V 1200mAh battery pack'],
+    ];
+
+const safetyRules = zh
+  ? [
+      '驅動板需 12V 供電，正負極接反會直接損壞電路。',
+      '驅動板 5V 餵給 Pi 時禁止同時接 USB-C，避免雙電源對灌。',
+      'I2C 時脈須保持 <= 200 kHz（Pi 預設 100 kHz 正確）。',
+      '位址 0x40 與預設 PCA9685 HAT 衝突，共掛匯流排前須改跳線。',
+      '2-pin 馬達線禁止插入 4-pin 編碼器接口；首次測試務必架空車輪。',
+    ]
+  : [
+      'Supply 12V to the NeZha board; reversed polarity destroys the board.',
+      'Never power the Pi from NeZha 5V and USB-C simultaneously.',
+      'Keep I2C bus speed at or below 200 kHz (Pi default 100 kHz is correct).',
+      'Address 0x40 clashes with default PCA9685 PWM HAT boards.',
+      'Never plug a 2-pin motor lead into a 4-pin encoder header; lift wheels for initial tests.',
     ];
 ---
 
@@ -168,18 +122,20 @@ const audienceNotes = zh
       <p class="home-note">{tr('project.note')}</p>
 
       <div class="home-actions">
-        {
-          actions.map((action) => (
-            <a
-              class:list={['home-action', `is-${action.kind}`]}
-              href={action.href}
-              target={action.href.startsWith('http') ? '_blank' : undefined}
-              rel={action.href.startsWith('http') ? 'noreferrer' : undefined}
-            >
-              {action.label}
-            </a>
-          ))
-        }
+        <a class="home-action is-primary" href={href(locale, 'engineering')}>
+          {zh ? '探索工程架構' : 'Engineering Deep-Dives'}
+        </a>
+        <a
+          class="home-action is-secondary"
+          href={REPO_URL}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {zh ? '查看 GitHub 程式碼' : 'View on GitHub'}
+        </a>
+        <a class="home-action is-ghost" href={href(locale, 'inventory')}>
+          {zh ? '硬體庫存' : 'My Inventory'}
+        </a>
       </div>
 
       <div class="home-facts">
@@ -195,7 +151,7 @@ const audienceNotes = zh
     <div class="home-hero__media">
       <Image
         src={heroImage}
-        alt={zh ? 'Smart car 與 robotic arm 實拍照片' : 'Photo of the smart car and robotic arm build'}
+        alt={zh ? 'CarBot 自主移動機器人與機械臂實拍照片' : 'CarBot autonomous mobile robot and robotic arm hardware build'}
         widths={[480, 720, 960]}
         sizes="(max-width: 900px) 100vw, 44vw"
         priority
@@ -203,68 +159,119 @@ const audienceNotes = zh
     </div>
   </section>
 
-  <section class="home-cards">
-    {
-      cards.map((c) => (
-        <a class="home-card" href={href(locale, c.path)}>
-          <span class="home-card__icon">{c.icon}</span>
-          <h2>{c.title}</h2>
-          <p>{c.desc}</p>
-        </a>
-      ))
-    }
-  </section>
-
-  <section class="home-status">
-    <div class="home-section-heading">
-      <p class="home-kicker">{zh ? 'Current Status' : 'Current Status'}</p>
-      <h2>{zh ? '現在這個專案做到哪裡？' : 'What is already working?'}</h2>
+  <section class="spotlight" aria-labelledby="driver-spotlight-title">
+    <div class="spotlight__copy">
+      <p class="home-kicker">{zh ? '核心工程亮點' : 'Featured Engineering Highlight'}</p>
+      <h2 id="driver-spotlight-title">
+        {zh
+          ? 'Arduino / STM32 / C51 -> Raspberry Pi 5 Python 驅動移植'
+          : 'Arduino / STM32 / C51 -> Raspberry Pi 5 Python Driver Port'}
+      </h2>
       <p>
         {zh
-          ? '這裡先給第一次來訪的使用者一個快速答案：目前已完成哪些硬體驗證、哪些部分還在調整。'
-          : 'A quick summary for first-time visitors: what has already been verified in hardware, and what is still evolving.'}
+          ? '原廠 NeZha 馬達驅動板未提供 I2C 協議文件，且只附單晶片 bit-bang C/C++ 函式庫。本專案交叉比對三套原廠 SDK 重建通訊協議，以 Linux 硬體 I2C（smbus2）改寫為安全可靠的 Python 驅動，補上原廠空白的差速控制層，並透過 FakeBus 位元組級單元測試與 Pi 5 實機驗證。'
+          : 'The Yourfun NeZha motor board ships with undocumented microcontroller bit-bang C/C++ SDKs and no wire specification. I reconstructed the full I2C protocol by cross-reading all three vendor SDKs, ported it to Linux hardware I2C on Raspberry Pi 5 in Python (smbus2), authored the missing differential-drive layer, and verified it with byte-exact FakeBus unit tests plus live hardware runs.'}
+      </p>
+      <div class="spotlight__actions">
+        <a class="spotlight__link" href={`${href(locale, 'engineering')}#driver-port`}>
+          {zh ? '閱讀完整移植比較 ->' : 'Read full port comparison ->'}
+        </a>
+        <a
+          class="spotlight__link is-muted"
+          href={`${REPO_URL}/blob/main/docs/adr/0004-nezha-python-driver-port.md`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          ADR 0004
+        </a>
+      </div>
+    </div>
+    <div class="spotlight__flow" aria-label={zh ? '移植流程' : 'Porting flow'}>
+      <div class="flow-pill">
+        <span class="flow-pill__label">{zh ? '原廠來源（唯讀）' : 'Vendor SDKs (read-only)'}</span>
+        <strong>Arduino · STM32 · C51</strong>
+        <small>{zh ? '軟體 bit-bang I2C / 無協議文件' : 'Software bit-bang I2C / no wire spec'}</small>
+      </div>
+      <div class="flow-arrow" aria-hidden="true">↓</div>
+      <div class="flow-pill is-accent">
+        <span class="flow-pill__label">{zh ? 'CarBot 重構實作' : 'CarBot Implementation'}</span>
+        <strong>Raspberry Pi 5 · Python 3.11+</strong>
+        <small>{zh ? '硬體 I2C 0x40 · Errno 121 重試 · FakeBus 測試' : 'Hardware I2C 0x40 · Errno 121 retry · FakeBus tests'}</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="arch-section">
+    <div class="home-section-heading">
+      <p class="home-kicker">{zh ? '系統架構' : 'System Stack'}</p>
+      <h2>{zh ? '四層式機器人軟體架構' : '4-Layer Robotics Software Architecture'}</h2>
+      <p>
+        {zh
+          ? '核心邏輯與硬體解耦，所有控制、定位與狀態機模組皆可在開發機上以 Fake/Mock 離線驗證。'
+          : 'Hardware-decoupled Python architecture allowing drivers, perception, localization, and state machines to run offline in pytest.'}
       </p>
     </div>
-    <div class="home-status-grid">
-      {statusCards.map((card) => (
-        <article class="home-status-card">
-          <h3>{card.title}</h3>
-          <p>{card.body}</p>
+    <div class="arch-grid">
+      {ARCHITECTURE_LAYERS.map((layer) => (
+        <article class="arch-card">
+          <span class="arch-card__tag">{layer.tag}</span>
+          <h3>{layer[locale].title}</h3>
+          <p>{layer[locale].summary}</p>
+          <div class="arch-card__modules">
+            {layer.modules.map((m) => (
+              <code>{m}</code>
+            ))}
+          </div>
         </article>
       ))}
     </div>
   </section>
 
-  <section class="home-value">
-    <div class="home-section-heading">
-      <p class="home-kicker">{zh ? 'Why This Repo' : 'Why This Repo'}</p>
-      <h2>{zh ? '一般使用者來這裡能看到什麼？' : 'Why might someone want to follow this repo?'}</h2>
+  <section class="home-cards">
+    {exploreCards.map((c) => (
+      <a class="home-card" href={href(locale, c.path)}>
+        <span class="home-card__tag">{c.tag}</span>
+        <h2>{c.title}</h2>
+        <p>{c.desc}</p>
+      </a>
+    ))}
+  </section>
+
+  <section class="rd-callout" aria-labelledby="rd-callout-title">
+    <div class="rd-callout__copy">
+      <p class="home-kicker">{FUTURE_RESEARCH[locale].kicker}</p>
+      <h2 id="rd-callout-title">{FUTURE_RESEARCH[locale].calloutTitle}</h2>
+      <p>{FUTURE_RESEARCH[locale].calloutBody}</p>
+      <p class="rd-callout__open">{FUTURE_RESEARCH[locale].openToWork}</p>
     </div>
-    <ul class="home-value-list">
-      {audienceNotes.map((note) => <li>{note}</li>)}
-    </ul>
+    <div class="rd-callout__actions">
+      <a class="home-action is-primary rd-callout__cta" href={FUTURE_RESEARCH.profileUrl} target="_blank" rel="noreferrer">
+        {zh ? '聯繫我（GitHub）' : 'Contact on GitHub'}
+      </a>
+      <a class="home-action is-secondary rd-callout__cta" href={`${href(locale, 'engineering')}#future-rd`}>
+        {FUTURE_RESEARCH[locale].cta}
+      </a>
+    </div>
   </section>
 
   <section class="home-split">
     <div>
-      <h2>{zh ? '硬體組成' : 'Hardware'}</h2>
+      <h2>{zh ? '硬體平台規格' : 'Hardware Platform'}</h2>
       <table class="home-table">
         <tbody>
-          {
-            hardware.map(([k, v]) => (
-              <tr>
-                <td>{k}</td>
-                <td>{v}</td>
-              </tr>
-            ))
-          }
+          {hardware.map(([k, v]) => (
+            <tr>
+              <td>{k}</td>
+              <td>{v}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
     <div>
-      <h2>{zh ? '安全注意事項' : 'Safety'}</h2>
+      <h2>{zh ? '安全工程規範' : 'Safety Engineering'}</h2>
       <ul class="home-warnings">
-        {warnings.map((w) => <li>{w}</li>)}
+        {safetyRules.map((rule) => <li>{rule}</li>)}
       </ul>
     </div>
   </section>
@@ -272,45 +279,49 @@ const audienceNotes = zh
 
 <style>
   .home {
-    max-width: 1080px;
+    max-width: 1120px;
     margin: 0 auto;
-    padding: 3rem 1.5rem 1rem;
+    padding: 2.5rem 1.5rem 1rem;
   }
   .home-hero {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
-    gap: 2rem;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+    gap: 2.25rem;
     align-items: center;
-    padding: 2rem 0 3rem;
+    padding: 1.5rem 0 2.75rem;
   }
   .home-hero__copy {
     min-width: 0;
   }
-  .home-eyebrow {
+  .home-eyebrow,
+  .home-kicker {
     color: var(--accent-cyan);
-    font-size: 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
   .home-hero h1 {
-    margin: 0.6rem 0 1rem;
-    font-size: clamp(2rem, 5vw, 3.2rem);
+    margin: 0.65rem 0 1rem;
+    font-size: clamp(2rem, 4.4vw, 3.1rem);
     line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
     background: linear-gradient(120deg, var(--text-primary), var(--accent-cyan));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
   .home-lede {
-    max-width: 62ch;
+    max-width: 64ch;
     color: var(--text-secondary);
-    font-size: 1.05rem;
+    font-size: 1.03rem;
   }
   .home-note {
-    max-width: 72ch;
-    margin-top: 1rem;
-    color: var(--text-secondary);
-    font-size: 0.95rem;
+    max-width: 64ch;
+    margin-top: 0.85rem;
+    color: var(--text-muted);
+    font-size: 0.92rem;
   }
   .home-actions {
     display: flex;
@@ -323,15 +334,18 @@ const audienceNotes = zh
     align-items: center;
     justify-content: center;
     min-height: 44px;
-    padding: 0.7rem 1rem;
+    padding: 0.65rem 1.15rem;
     border-radius: 999px;
     border: 1px solid var(--border-color);
     color: var(--text-primary);
+    font-size: 0.92rem;
+    font-weight: 500;
     text-decoration: none;
     transition: var(--transition-smooth);
   }
   .home-action:hover {
     transform: translateY(-2px);
+    border-color: var(--border-glow);
   }
   .home-action.is-primary {
     background: var(--accent-blue);
@@ -346,24 +360,25 @@ const audienceNotes = zh
   }
   .home-facts {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.75rem;
-    margin-top: 1.5rem;
+    margin-top: 1.75rem;
   }
   .home-fact {
-    padding: 0.9rem 1rem;
+    padding: 0.85rem 0.95rem;
     border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
     background: var(--bg-card);
   }
   .home-fact strong {
     display: block;
     font-size: 1.35rem;
-    line-height: 1.1;
+    line-height: 1.15;
+    color: var(--accent-cyan);
   }
   .home-fact span {
     color: var(--text-secondary);
-    font-size: 0.88rem;
+    font-size: 0.8rem;
   }
   .home-hero__media {
     border-radius: var(--radius-lg);
@@ -377,6 +392,146 @@ const audienceNotes = zh
     width: 100%;
     height: auto;
   }
+
+  .spotlight {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.7fr);
+    gap: 2rem;
+    align-items: center;
+    padding: 1.85rem;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, rgba(21, 28, 44, 0.95), rgba(15, 23, 42, 0.9));
+    box-shadow: var(--shadow-glow);
+  }
+  .spotlight h2 {
+    margin: 0.45rem 0 0.75rem;
+    font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+    line-height: 1.25;
+  }
+  .spotlight__copy p {
+    color: var(--text-secondary);
+    font-size: 0.96rem;
+  }
+  .spotlight__actions {
+    display: flex;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    margin-top: 1.15rem;
+  }
+  .spotlight__link {
+    color: var(--accent-cyan);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .spotlight__link:hover {
+    text-decoration: underline;
+  }
+  .spotlight__link.is-muted {
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .spotlight__flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .flow-pill {
+    width: 100%;
+    padding: 0.95rem 1.1rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-dark);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .flow-pill.is-accent {
+    border-color: rgba(56, 189, 248, 0.5);
+    background: rgba(56, 189, 248, 0.08);
+  }
+  .flow-pill__label {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .flow-pill strong {
+    font-size: 0.98rem;
+  }
+  .flow-pill small {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+  .flow-arrow {
+    color: var(--accent-cyan);
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+
+  .arch-section,
+  .home-cards,
+  .home-split {
+    margin-top: 3.5rem;
+  }
+  .home-section-heading {
+    max-width: 70ch;
+    margin-bottom: 1.35rem;
+  }
+  .home-section-heading h2 {
+    margin: 0.35rem 0 0.5rem;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+  }
+  .home-section-heading p {
+    color: var(--text-secondary);
+    font-size: 0.96rem;
+  }
+  .arch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .arch-card {
+    padding: 1.3rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: var(--bg-card);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .arch-card__tag,
+  .home-card__tag {
+    color: var(--accent-cyan);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .arch-card h3 {
+    font-size: 1.05rem;
+  }
+  .arch-card p {
+    color: var(--text-secondary);
+    font-size: 0.89rem;
+    flex: 1;
+  }
+  .arch-card__modules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.25rem;
+  }
+  .arch-card__modules code {
+    padding: 0.18rem 0.48rem;
+    border-radius: 6px;
+    background: rgba(148, 163, 184, 0.1);
+    color: var(--text-primary);
+    font-size: 0.75rem;
+  }
+
   .home-cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -398,93 +553,80 @@ const audienceNotes = zh
     box-shadow: var(--shadow-glow);
     transform: translateY(-3px);
   }
-  .home-card__icon {
-    font-size: 1.8rem;
-  }
   .home-card h2 {
-    margin: 0.5rem 0 0.4rem;
+    margin: 0.45rem 0 0.4rem;
     font-size: 1.15rem;
   }
   .home-card p {
     color: var(--text-secondary);
-    font-size: 0.92rem;
+    font-size: 0.91rem;
   }
+
+  .rd-callout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+    padding: 1.4rem 1.65rem;
+    border: 1px solid rgba(99, 102, 241, 0.35);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, rgba(21, 28, 44, 0.94), rgba(30, 41, 59, 0.72));
+  }
+  .rd-callout__copy {
+    max-width: 68ch;
+  }
+  .rd-callout__copy h2 {
+    margin: 0.3rem 0 0.45rem;
+    font-size: 1.18rem;
+  }
+  .rd-callout__copy p:not(.home-kicker):not(.rd-callout__open) {
+    color: var(--text-secondary);
+    font-size: 0.91rem;
+  }
+  .rd-callout__open {
+    margin-top: 0.6rem;
+    color: var(--accent-cyan);
+    font-size: 0.91rem;
+    font-weight: 600;
+  }
+  .rd-callout__actions {
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+  .rd-callout__cta {
+    white-space: nowrap;
+  }
+
   .home-split {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 2.5rem;
-    margin-top: 3.5rem;
-  }
-  .home-status,
-  .home-value {
-    margin-top: 3.5rem;
-  }
-  .home-section-heading {
-    max-width: 70ch;
-    margin-bottom: 1.25rem;
-  }
-  .home-section-heading h2 {
-    margin-bottom: 0.5rem;
-    font-size: clamp(1.5rem, 3vw, 2rem);
-  }
-  .home-section-heading p {
-    color: var(--text-secondary);
-  }
-  .home-kicker {
-    margin-bottom: 0.45rem;
-    color: var(--accent-cyan);
-    font-size: 0.82rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  .home-status-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1rem;
-  }
-  .home-status-card {
-    padding: 1.2rem;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    background: var(--bg-card);
-  }
-  .home-status-card h3 {
-    margin-bottom: 0.5rem;
-    font-size: 1.02rem;
-  }
-  .home-status-card p,
-  .home-value-list {
-    color: var(--text-secondary);
-    font-size: 0.94rem;
-  }
-  .home-value-list {
-    padding-left: 1.1rem;
-  }
-  .home-value-list li {
-    margin-bottom: 0.65rem;
   }
   .home-split h2 {
     margin-bottom: 1rem;
-    font-size: 1.1rem;
+    font-size: 1.15rem;
   }
   .home-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.92rem;
+    font-size: 0.91rem;
   }
   .home-table td {
-    padding: 0.6rem 0.5rem;
+    padding: 0.65rem 0.5rem;
     border-bottom: 1px solid var(--border-color);
     vertical-align: top;
   }
   .home-table td:first-child {
-    width: 32%;
+    width: 30%;
     color: var(--text-secondary);
   }
   .home-warnings {
-    padding-left: 1.1rem;
+    padding-left: 1.15rem;
     color: var(--text-secondary);
-    font-size: 0.92rem;
+    font-size: 0.91rem;
   }
   .home-warnings li {
     margin-bottom: 0.6rem;
@@ -492,8 +634,10 @@ const audienceNotes = zh
   .home-warnings li::marker {
     color: var(--accent-rose);
   }
+
   @media (max-width: 900px) {
-    .home-hero {
+    .home-hero,
+    .spotlight {
       grid-template-columns: 1fr;
     }
   }
@@ -502,7 +646,7 @@ const audienceNotes = zh
       padding-inline: 1rem;
     }
     .home-facts {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

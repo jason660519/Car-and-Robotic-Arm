@@ -1,7 +1,7 @@
 {
   "name": "car-and-robotic-arm-site",
   "version": "1.0.0",
-  "description": "Astro static site for the project report. Source lives in site/src/; see docs/adr/0001-static-site-architecture.md.",
+  "description": "Astro bilingual engineering portfolio for CarBot — Raspberry Pi 5 autonomous mobile robot and NeZha Python I2C driver port.",
   "directories": {
     "doc": "docs",
     "example": "examples",
@@ -17,9 +17,18 @@
     "type": "git",
     "url": "git+https://github.com/jason660519/Car-and-Robotic-Arm.git"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "robotics",
+    "raspberry-pi-5",
+    "i2c",
+    "apriltag",
+    "computer-vision",
+    "autonomous-navigation",
+    "astro",
+    "portfolio"
+  ],
+  "author": "Jason",
+  "license": "MIT",
   "bugs": {
     "url": "https://github.com/jason660519/Car-and-Robotic-Arm/issues"
   },

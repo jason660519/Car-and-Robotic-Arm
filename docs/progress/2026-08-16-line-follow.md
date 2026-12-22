@@ -200,7 +200,7 @@ the existing width filter.
 
 ## Follow-up
 
-See [`docs/handoff-2026-08-16-line-follow.md`](../handoff-2026-08-16-line-follow.md)
+See [`docs/handoffs/handoff-2026-08-16-line-follow.md`](../handoffs/handoff-2026-08-16-line-follow.md)
 (rewritten this afternoon — the morning version calling closed-loop follow
 "not working" is stale). The root-cause sensing problem from the morning
 session (perspective ambiguity between near/far dark features) is resolved by

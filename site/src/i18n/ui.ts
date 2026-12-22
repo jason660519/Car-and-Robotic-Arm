@@ -3,19 +3,23 @@ export type Locale = (typeof LOCALES)[number];
 
 export const ui = {
   zh: {
-    'site.title': '丹尼的機器人與感測器模組庫',
-    'site.subtitle': 'Danny 的 Smart Car + Robotic 概念專案記錄',
-    'nav.home': '專案總覽',
-    'nav.inventory': '零件庫存',
+    'site.title': 'CarBot · 機器人工程作品集',
+    'site.subtitle': 'Jason · Raspberry Pi 5 自主移動機器人與 NeZha Python 驅動移植',
+    'nav.home': '總覽',
+    'nav.engineering': '架構與技術',
+    'nav.inventory': '硬體庫存',
     'nav.assembly': '組裝指南',
     'nav.switch': 'English',
-    'home.eyebrow': 'Raspberry Pi 5 · NeZha I2C · Smart Car + Robotic',
-    'home.title': 'Smart Car + Robotic 概念專案',
+    'home.eyebrow': 'Raspberry Pi 5 · Python I2C Driver Port · Physical AI',
+    'home.title': 'CarBot 自主移動機器人工程平台',
     'home.lede':
-      '樹莓派透過 I2C 控制 NeZha 總線驅動板，驅動四顆馬達、四個舵機與板載燈效。這個網站收錄零件庫存、組裝步驟與硬體筆記。',
+      '將原廠僅提供 Arduino / STM32 / C51（bit-bang I2C、無協議文件）的 NeZha 馬達驅動板逆向重構並移植為 Raspberry Pi 5 Python 硬體 I2C 驅動；整合 IMX500 AI 相機、AprilTag 6-DOF 定位、COLMAP SfM 建圖與無編碼器自主巡線導航。',
     'project.note':
-      '並不是所有部件都會實際使用。專案可能因費用、軟硬體相容性或零件損壞而調整方向；目前整體仍以 Smart Car + Robotic 概念為主。',
-    'inventory.title': '零件與感測器模組庫',
+      '所有關鍵設計決策皆記錄於 ADR 0001–0004，並具備 551 個通過的離線單元測試與 22 份實機驗證日誌。',
+    'engineering.title': '系統架構與工程深度案例',
+    'engineering.subtitle':
+      '從 Arduino / STM32 韌體移植、感測器校準、視覺定位、自主狀態機到硬體安全機制的完整紀錄。',
+    'inventory.title': '硬體與感測器模組庫',
     'inventory.search': '搜尋模組名稱、晶片（例如：MPU6050, Servo, PCA9685, 超音波, 循跡）…',
     'inventory.count': '收錄模組',
     'inventory.unit': '項',
@@ -51,19 +55,23 @@ export const ui = {
     'lightbox.filename': '檔名',
   },
   en: {
-    'site.title': "Danny's Hardware & Sensor Inventory",
-    'site.subtitle': 'Smart Car + Robotic Concept Project Notes',
+    'site.title': 'CarBot · Robotics Portfolio',
+    'site.subtitle': 'Jason · Raspberry Pi 5 Autonomous Mobile Robot & NeZha Python Driver Port',
     'nav.home': 'Overview',
-    'nav.inventory': 'My Inventory and Tools',
+    'nav.engineering': 'Engineering',
+    'nav.inventory': 'My Inventory',
     'nav.assembly': 'Assembly Guide',
     'nav.switch': '繁體中文',
-    'home.eyebrow': 'Raspberry Pi 5 · NeZha I2C · Smart Car + Robotic',
-    'home.title': 'Smart Car + Robotic Concept Project',
+    'home.eyebrow': 'Raspberry Pi 5 · Python I2C Driver Port · Physical AI',
+    'home.title': 'CarBot Autonomous Mobile Robot',
     'home.lede':
-      'A Raspberry Pi 5 drives the NeZha bus board over I2C - four motors, four servos and onboard lighting. This site collects the parts inventory, assembly steps and hardware notes.',
+      'Full-stack robotics platform built around a reverse-engineered Raspberry Pi 5 Python driver ported from undocumented Arduino / STM32 / C51 motor-board SDKs — integrating IMX500 AI perception, AprilTag 6-DOF localization, COLMAP SfM mapping, and encoder-free autonomous navigation.',
     'project.note':
-      'Not every part in this inventory will be used in the final build. The project direction may change because of cost, hardware and software compatibility, or damaged parts, but the overall idea remains a Smart Car + Robotic concept.',
-    'inventory.title': 'My Inventory and Tools',
+      'Backed by 4 Architecture Decision Records, 551 passing offline pytest unit tests with hardware fakes, and 22 dated hardware verification logs.',
+    'engineering.title': 'Architecture & Engineering Deep-Dives',
+    'engineering.subtitle':
+      'From Arduino/STM32-to-Pi driver porting and sensor calibration to 6-DOF localization, state-machine navigation, and hardware safety gates.',
+    'inventory.title': 'My Inventory',
     'inventory.search': 'Search modules or chips (e.g. MPU6050, Servo, PCA9685, Ultrasonic)…',
     'inventory.count': 'Modules',
     'inventory.unit': '',
@@ -101,10 +109,9 @@ export const ui = {
 } as const;
 
 export function t(locale: Locale) {
-  return (key: keyof (typeof ui)['zh']): string => ui[locale][key] ?? ui.zh[key];
+  return (key: keyof (typeof ui)['en']): string => ui[locale][key] ?? ui.en[key];
 }
 
-/** 產生站內連結，自動加上 base 與語系前綴。 */
 export function href(locale: Locale, path = ''): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const clean = path.replace(/^\/|\/$/g, '');

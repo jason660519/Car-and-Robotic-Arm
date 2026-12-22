@@ -97,7 +97,7 @@ New files (working tree, not committed):
    the detected line position moved by up to ±45 % of the frame width, so any
    single `expected_center_fraction` calibration is fragile.
 
-## Follow-up (see `docs/handoff-2026-08-15-line-follow.md`)
+## Follow-up (see `docs/handoffs/handoff-2026-08-15-line-follow.md`)
 
 1. Visually confirm which dark structure the detector tracks is the real 2 cm
    black line (human eyes are needed; this agent has none).

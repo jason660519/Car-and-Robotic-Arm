@@ -4,15 +4,15 @@ Date: 2026-08-19
 
 ## Read First
 
-1. [docs/progress/2026-08-19-ir-channel-order-and-state-table.md](progress/2026-08-19-ir-channel-order-and-state-table.md)
+1. [docs/progress/2026-08-19-ir-channel-order-and-state-table.md](../progress/2026-08-19-ir-channel-order-and-state-table.md)
    — what changed today and why, including the measurements that proved it
-2. [docs/hardware/ir-tracing-sensor.md](hardware/ir-tracing-sensor.md)
+2. [docs/hardware/ir-tracing-sensor.md](../hardware/ir-tracing-sensor.md)
    — wiring, the position ↔ channel ↔ GPIO table, polarity, blind band
-3. [tasks/ir-sensor-tracking/design.md](../tasks/ir-sensor-tracking/design.md)
+3. [tasks/ir-sensor-tracking/design.md](../../tasks/ir-sensor-tracking/design.md)
    — the 16-reading table and the junction sequencing
-4. [tasks/ir-sensor-tracking/run-book.md](../tasks/ir-sensor-tracking/run-book.md)
+4. [tasks/ir-sensor-tracking/run-book.md](../../tasks/ir-sensor-tracking/run-book.md)
    — the operating procedure this handoff resumes
-5. [CLAUDE.md](../CLAUDE.md) hard rule 3 — motor-moving programs need an
+5. [CLAUDE.md](../../CLAUDE.md) hard rule 3 — motor-moving programs need an
    operator beside the robot who can cut power instantly
 
 ## Headline

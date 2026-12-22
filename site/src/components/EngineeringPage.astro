@@ -1,0 +1,647 @@
+---
+import { Image } from 'astro:assets';
+import { asset } from '../lib/images';
+import {
+  ADR_SUMMARIES,
+  ARCHITECTURE_LAYERS,
+  CAMERA_MOUNTS,
+  CASE_STUDIES,
+  DRIVER_PORT_COMPARISON,
+  FUTURE_RESEARCH,
+  MILESTONES,
+  PROJECT_STATS,
+  REPO_URL,
+} from '../data/engineering';
+import { t, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const tr = t(locale);
+const pcbDiagram = asset('assets/reference/nezha/pcb-board-layout-diagram.png');
+---
+
+<main class="eng">
+  <header class="eng-header">
+    <p class="eng-kicker">{zh ? '工程作品集' : 'Engineering Portfolio'}</p>
+    <h1>{tr('engineering.title')}</h1>
+    <p class="eng-subtitle">{tr('engineering.subtitle')}</p>
+
+    <div class="eng-stats">
+      <div class="eng-stat">
+        <strong>{PROJECT_STATS.pythonModules}</strong>
+        <span>{zh ? 'Python 模組' : 'Python modules'}</span>
+      </div>
+      <div class="eng-stat">
+        <strong>{PROJECT_STATS.pythonLoc}</strong>
+        <span>{zh ? '核心程式行數' : 'Core Python LOC'}</span>
+      </div>
+      <div class="eng-stat">
+        <strong>{PROJECT_STATS.unitTests}</strong>
+        <span>{zh ? '離線單元測試' : 'Unit tests (pytest)'}</span>
+      </div>
+      <div class="eng-stat">
+        <strong>{PROJECT_STATS.hardwareLogs}</strong>
+        <span>{zh ? '實機驗證日誌' : 'Hardware logs'}</span>
+      </div>
+    </div>
+  </header>
+
+  <section id="driver-port" class="driver-port">
+    <div class="section-head">
+      <p class="eng-kicker">{zh ? '代表性工程實作' : 'Signature Engineering Work'}</p>
+      <h2>
+        {zh
+          ? 'NeZha 驅動板：Arduino / STM32 / C51 移植至 Raspberry Pi 5 Python'
+          : 'NeZha Board: Arduino / STM32 / C51 -> Raspberry Pi 5 Python Port'}
+      </h2>
+      <p>
+        {zh
+          ? '原廠只提供單晶片 C/C++ bit-bang I2C 函式庫，沒有公開線通訊協議，差速控制函式也只有宣告沒有實作。本專案完整重建協議、改寫為 Linux 硬體 I2C 驅動，並以 FakeBus 驗證每一個位元組序列。'
+          : 'The vendor supplied only microcontroller bit-bang C/C++ SDKs with no wire-protocol specification and unimplemented differential-drive headers. I reconstructed the wire format, rewrote the driver on Linux hardware I2C in Python, and verified every transfer byte-for-byte with FakeBus tests.'}
+      </p>
+    </div>
+
+    <div class="driver-port__grid">
+      <div class="driver-port__table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>{zh ? '面向' : 'Dimension'}</th>
+              <th>{zh ? '原廠 SDK（Arduino/STM32/C51）' : 'Vendor SDKs (Arduino/STM32/C51)'}</th>
+              <th>{zh ? 'CarBot（Raspberry Pi 5 Python）' : 'CarBot (Raspberry Pi 5 Python)'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {DRIVER_PORT_COMPARISON.map((row) => (
+              <tr>
+                <td>{row.dimension[locale]}</td>
+                <td class="is-vendor">{row.vendor[locale]}</td>
+                <td class="is-carbot">{row.carbot[locale]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <figure class="driver-port__media">
+        <Image
+          src={pcbDiagram}
+          alt={zh ? 'Yourfun NeZha 總線驅動板 PCB 布局圖' : 'Yourfun NeZha bus driver board PCB layout diagram'}
+          widths={[480, 760]}
+          sizes="(max-width: 960px) 100vw, 36vw"
+        />
+        <figcaption>
+          {zh
+            ? 'NeZha 驅動板布局（I2C 7-bit 位址 0x40，由原廠 8-bit 0x80 右移轉換）'
+            : 'NeZha board layout (7-bit I2C address 0x40, converted from vendor 8-bit 0x80)'}
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="link-row">
+      <a href={`${REPO_URL}/blob/main/docs/adr/0004-nezha-python-driver-port.md`} target="_blank" rel="noreferrer">ADR 0004</a>
+      <a href={`${REPO_URL}/blob/main/docs/hardware/nezha-i2c-protocol.md`} target="_blank" rel="noreferrer">nezha-i2c-protocol.md</a>
+      <a href={`${REPO_URL}/blob/main/src/carbot/nezha.py`} target="_blank" rel="noreferrer">src/carbot/nezha.py</a>
+      <a href={`${REPO_URL}/blob/main/src/carbot/car.py`} target="_blank" rel="noreferrer">src/carbot/car.py</a>
+      <a href={`${REPO_URL}/blob/main/tests/test_nezha.py`} target="_blank" rel="noreferrer">tests/test_nezha.py</a>
+    </div>
+  </section>
+
+  <section class="eng-section">
+    <div class="section-head">
+      <p class="eng-kicker">{zh ? '深度技術案例' : 'Case Studies'}</p>
+      <h2>{zh ? '感知、定位與自主導航關鍵突破' : 'Perception, Localization & Navigation Deep-Dives'}</h2>
+    </div>
+
+    <div class="case-list">
+      {CASE_STUDIES.map((cs, idx) => {
+        const img = asset(cs.image);
+        return (
+          <article class:list={['case-card', { 'is-reverse': idx % 2 === 1 }]} id={cs.id}>
+            <div class="case-card__media">
+              <Image
+                src={img}
+                alt={cs.imageAlt[locale]}
+                widths={[480, 760, 1024]}
+                sizes="(max-width: 900px) 100vw, 44vw"
+              />
+            </div>
+            <div class="case-card__copy">
+              <p class="eng-kicker">{cs[locale].kicker}</p>
+              <h3>{cs[locale].title}</h3>
+              <p><strong>{zh ? '問題挑戰：' : 'Challenge: '}</strong>{cs[locale].challenge}</p>
+              <p><strong>{zh ? '工程解法：' : 'Solution: '}</strong>{cs[locale].solution}</p>
+              <ul class="case-metrics">
+                {cs[locale].metrics.map((m) => <li>{m}</li>)}
+              </ul>
+              <div class="link-row">
+                {cs.links.map((l) => (
+                  <a href={l.url} target="_blank" rel="noreferrer">{l.label[locale]}</a>
+                ))}
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="eng-section">
+    <div class="section-head">
+      <p class="eng-kicker">{zh ? '軟體堆疊' : 'Software Stack'}</p>
+      <h2>{zh ? '四層式架構與測試隔離' : '4-Layer Architecture & Hardware Decoupling'}</h2>
+    </div>
+    <div class="layer-grid">
+      {ARCHITECTURE_LAYERS.map((layer) => (
+        <div class="layer-card">
+          <span class="eng-kicker">{layer.tag}</span>
+          <h3>{layer[locale].title}</h3>
+          <p>{layer[locale].summary}</p>
+          <div class="mod-tags">
+            {layer.modules.map((m) => <code>{m}</code>)}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="eng-section">
+    <div class="section-head">
+      <p class="eng-kicker">{zh ? '架構決策' : 'Architecture Decisions'}</p>
+      <h2>{zh ? '架構決策紀錄（ADRs）' : 'Architecture Decision Records (ADRs)'}</h2>
+    </div>
+    <div class="adr-grid">
+      {ADR_SUMMARIES.map((adr) => (
+        <a class="adr-card" href={adr.url} target="_blank" rel="noreferrer">
+          <div class="adr-card__top">
+            <span class="adr-id">{adr.id}</span>
+            <span class="adr-status">{adr[locale].status}</span>
+          </div>
+          <h3>{adr[locale].title}</h3>
+          <p>{adr[locale].decision}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="eng-section">
+    <div class="section-head">
+      <p class="eng-kicker">{zh ? '驗證歷程' : 'Verification History'}</p>
+      <h2>{zh ? '實機驗證里程碑' : 'Hardware Verification Timeline'}</h2>
+    </div>
+    <div class="timeline">
+      {MILESTONES.map((ms) => (
+        <div class="timeline-item">
+          <span class="timeline-date">{ms.date}</span>
+          <div>
+            <h3>{ms[locale].title}</h3>
+            <p>{ms[locale].detail}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="eng-section">
+    <div class="section-head">
+      <p class="eng-kicker">{zh ? '機構幾何' : 'Mechanical Geometry'}</p>
+      <h2>{zh ? '雙模式相機安裝與底盤參考' : 'Camera Mount Geometry & Chassis Reference'}</h2>
+    </div>
+    <div class="mount-grid">
+      {CAMERA_MOUNTS.map((mount) => (
+        <figure class="mount-card">
+          <Image
+            src={asset(mount.image)}
+            alt={mount[locale].label}
+            widths={[420, 680]}
+            sizes="(max-width: 900px) 100vw, 31vw"
+          />
+          <figcaption>
+            <strong>{mount[locale].label}</strong>
+            <span>{mount[locale].detail}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section id="future-rd" class="eng-section future-rd">
+    <div class="section-head">
+      <p class="eng-kicker">{FUTURE_RESEARCH[locale].kicker}</p>
+      <h2>{FUTURE_RESEARCH[locale].title}</h2>
+      <p>{FUTURE_RESEARCH[locale].summary}</p>
+    </div>
+    <div class="rd-grid">
+      {FUTURE_RESEARCH[locale].cards.map((card) => (
+        <article class="rd-card">
+          <span class="eng-kicker">{card.label}</span>
+          <h3>{card.title}</h3>
+          <p>{card.body}</p>
+        </article>
+      ))}
+    </div>
+    <p class="rd-open-to-work">{FUTURE_RESEARCH[locale].openToWork}</p>
+    <div class="link-row">
+      <a href={FUTURE_RESEARCH.profileUrl} target="_blank" rel="noreferrer">
+        {zh ? 'GitHub 個人頁面（聯繫合作）' : 'GitHub Profile (Collaboration)'}
+      </a>
+      <a href={REPO_URL} target="_blank" rel="noreferrer">
+        {zh ? 'CarBot 專案儲存庫' : 'CarBot Repository'}
+      </a>
+    </div>
+  </section>
+</main>
+
+<style>
+  .eng {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 1rem;
+  }
+  .eng-kicker {
+    color: var(--accent-cyan);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .eng-header {
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .eng-header h1 {
+    margin: 0.5rem 0 0.75rem;
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    line-height: 1.15;
+    background: linear-gradient(120deg, var(--text-primary), var(--accent-cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .eng-subtitle {
+    max-width: 72ch;
+    color: var(--text-secondary);
+    font-size: 1.04rem;
+  }
+  .eng-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-top: 1.75rem;
+  }
+  .eng-stat {
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+  }
+  .eng-stat strong {
+    display: block;
+    font-size: 1.5rem;
+    color: var(--accent-cyan);
+    line-height: 1.15;
+  }
+  .eng-stat span {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+
+  .driver-port,
+  .eng-section {
+    margin-top: 3.5rem;
+    scroll-margin-top: 84px;
+  }
+  .section-head {
+    max-width: 72ch;
+    margin-bottom: 1.4rem;
+  }
+  .section-head h2 {
+    margin: 0.35rem 0 0.5rem;
+    font-size: clamp(1.45rem, 2.8vw, 1.95rem);
+  }
+  .section-head p {
+    color: var(--text-secondary);
+    font-size: 0.96rem;
+  }
+
+  .driver-port {
+    padding: 1.8rem;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(145deg, rgba(21, 28, 44, 0.96), rgba(11, 15, 25, 0.95));
+  }
+  .driver-port__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.6fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .driver-port__table-wrap {
+    overflow-x: auto;
+  }
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+  .compare-table th,
+  .compare-table td {
+    padding: 0.65rem 0.6rem;
+    border-bottom: 1px solid var(--border-color);
+    text-align: left;
+    vertical-align: top;
+  }
+  .compare-table th {
+    color: var(--text-primary);
+    font-weight: 600;
+    background: rgba(148, 163, 184, 0.06);
+  }
+  .compare-table td:first-child {
+    color: var(--text-primary);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .compare-table td.is-vendor {
+    color: var(--text-muted);
+  }
+  .compare-table td.is-carbot {
+    color: var(--accent-cyan);
+  }
+  .driver-port__media {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--bg-dark);
+  }
+  .driver-port__media :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .driver-port__media figcaption {
+    padding: 0.65rem 0.8rem;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+
+  .link-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1.15rem;
+  }
+  .link-row a {
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.06);
+    color: var(--accent-cyan);
+    font-size: 0.82rem;
+    text-decoration: none;
+    transition: var(--transition-smooth);
+  }
+  .link-row a:hover {
+    border-color: var(--border-glow);
+    background: rgba(56, 189, 248, 0.14);
+  }
+
+  .case-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .case-card {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.1fr);
+    gap: 1.75rem;
+    align-items: center;
+    padding: 1.4rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: var(--bg-card);
+  }
+  .case-card.is-reverse {
+    grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+  }
+  .case-card.is-reverse .case-card__media {
+    order: 2;
+  }
+  .case-card__media {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    background: var(--bg-dark);
+  }
+  .case-card__media :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .case-card__copy h3 {
+    margin: 0.35rem 0 0.75rem;
+    font-size: 1.3rem;
+  }
+  .case-card__copy p {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    margin-bottom: 0.65rem;
+  }
+  .case-card__copy p strong {
+    color: var(--text-primary);
+  }
+  .case-metrics {
+    padding-left: 1.15rem;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+  }
+  .case-metrics li {
+    margin-bottom: 0.35rem;
+  }
+  .case-metrics li::marker {
+    color: var(--accent-emerald);
+  }
+
+  .layer-grid,
+  .adr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .layer-card,
+  .adr-card {
+    padding: 1.25rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: var(--bg-card);
+  }
+  .layer-card h3,
+  .adr-card h3 {
+    margin: 0.35rem 0 0.5rem;
+    font-size: 1.05rem;
+  }
+  .layer-card p,
+  .adr-card p {
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+  }
+  .mod-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.85rem;
+  }
+  .mod-tags code {
+    padding: 0.18rem 0.45rem;
+    border-radius: 6px;
+    background: rgba(148, 163, 184, 0.1);
+    font-size: 0.74rem;
+    color: var(--text-primary);
+  }
+  .adr-card {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    transition: var(--transition-smooth);
+  }
+  .adr-card:hover {
+    border-color: var(--border-glow);
+    transform: translateY(-2px);
+  }
+  .adr-card__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .adr-id {
+    color: var(--accent-cyan);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .adr-status {
+    color: var(--accent-emerald);
+    font-size: 0.74rem;
+    font-weight: 500;
+  }
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    align-items: baseline;
+  }
+  .timeline-date {
+    color: var(--accent-cyan);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .timeline-item h3 {
+    font-size: 1rem;
+    margin-bottom: 0.25rem;
+  }
+  .timeline-item p {
+    color: var(--text-secondary);
+    font-size: 0.89rem;
+  }
+
+  .mount-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+  .mount-card {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--bg-card);
+  }
+  .mount-card :global(img) {
+    display: block;
+    width: 100%;
+    height: 240px;
+    object-fit: contain;
+    background: var(--bg-dark);
+  }
+  .mount-card figcaption {
+    padding: 0.85rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .mount-card figcaption strong {
+    font-size: 0.94rem;
+  }
+  .mount-card figcaption span {
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+  }
+
+  .future-rd {
+    padding: 1.8rem;
+    border: 1px solid rgba(99, 102, 241, 0.35);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(145deg, rgba(21, 28, 44, 0.96), rgba(15, 23, 42, 0.92));
+  }
+  .rd-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .rd-card {
+    padding: 1.25rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-dark);
+  }
+  .rd-card h3 {
+    margin: 0.35rem 0 0.5rem;
+    font-size: 1.03rem;
+  }
+  .rd-card p {
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+  }
+  .rd-open-to-work {
+    margin-top: 1.15rem;
+    color: var(--accent-cyan);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 960px) {
+    .driver-port__grid,
+    .case-card,
+    .case-card.is-reverse {
+      grid-template-columns: 1fr;
+    }
+    .case-card.is-reverse .case-card__media {
+      order: 0;
+    }
+  }
+  @media (max-width: 640px) {
+    .eng {
+      padding-inline: 1rem;
+    }
+    .eng-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .timeline-item {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+  }
+</style>

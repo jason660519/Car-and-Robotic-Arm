@@ -3,11 +3,11 @@
 
 # Handoff — 2026-08-15 Line-Following: pass to next engineer
 
-> **Read first**: work log [`docs/progress/2026-08-15-line-follow.md`](progress/2026-08-15-line-follow.md)
-> (facts, measurements, problems) · stable hardware [`docs/hardware/ai-camera.md`](hardware/ai-camera.md)
-> and [`docs/hardware/nezha-integration-notes.md`](hardware/nezha-integration-notes.md) ·
-> bring-up [`docs/setup/raspberry-pi-first-run.md`](setup/raspberry-pi-first-run.md) ·
-> remote-access [`docs/setup/mac-to-raspberry-pi-access.md`](setup/mac-to-raspberry-pi-access.md).
+> **Read first**: work log [`docs/progress/2026-08-15-line-follow.md`](../progress/2026-08-15-line-follow.md)
+> (facts, measurements, problems) · stable hardware [`docs/hardware/ai-camera.md`](../hardware/ai-camera.md)
+> and [`docs/hardware/nezha-integration-notes.md`](../hardware/nezha-integration-notes.md) ·
+> bring-up [`docs/setup/raspberry-pi-first-run.md`](../setup/raspberry-pi-first-run.md) ·
+> remote-access [`docs/setup/mac-to-raspberry-pi-access.md`](../setup/mac-to-raspberry-pi-access.md).
 
 Supersedes: nothing (first handoff on this topic). The 2026-08-15 progress log is
 the live record for this session.

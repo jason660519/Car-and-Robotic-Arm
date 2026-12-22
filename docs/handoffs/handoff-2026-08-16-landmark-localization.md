@@ -1,6 +1,6 @@
 # Handoff — 2026-08-16 (evening) Landmark localization: Phase-0 runbook
 
-> **Read first**: [`docs/adr/0003-landmark-localization-task1.md`](adr/0003-landmark-localization-task1.md)
+> **Read first**: [`docs/adr/0003-landmark-localization-task1.md`](../adr/0003-landmark-localization-task1.md)
 > (the decision: AprilTags, not QR codes; 20 mm tags; map frame conventions) ·
 > `src/carbot/landmarks.py` (the localization layer) ·
 > the line-follow handoff

@@ -2,7 +2,7 @@
 
 Continues [`2026-08-14-visual-mapping-and-patrol.md`](2026-08-14-visual-mapping-and-patrol.md)
 and its handoff
-[`handoff-2026-08-14-visual-mapping-and-patrol.md`](../handoff-2026-08-14-visual-mapping-and-patrol.md).
+[`handoff-2026-08-14-visual-mapping-and-patrol.md`](../handoffs/handoff-2026-08-14-visual-mapping-and-patrol.md).
 This session did the groundwork the fused patrol needs and **answered two of the
 handoff's assumptions with a "no"**.
 

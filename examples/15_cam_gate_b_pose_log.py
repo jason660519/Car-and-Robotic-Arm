@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gate B manual-reposition pose log: repeatability + displacement check.
 
-Gate B (from docs/handoff-2026-08-14-vision-to-mapping.md) repositions the
+Gate B (from docs/handoffs/handoff-2026-08-14-vision-to-mapping.md) repositions the
 **powered-off / stopped** car by hand to 3-5 marked floor locations while the
 fixed wall anchor stays in view. This script captures static frames at each
 location, aggregates the camera room pose (same logic as examples/13), and

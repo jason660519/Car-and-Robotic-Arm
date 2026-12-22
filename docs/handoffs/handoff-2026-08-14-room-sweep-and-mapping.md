@@ -6,16 +6,16 @@
 
 ## Read First
 
-1. [`progress/2026-08-14-travel-speed-and-coverage.md`](progress/2026-08-14-travel-speed-and-coverage.md)
+1. [`progress/2026-08-14-travel-speed-and-coverage.md`](../progress/2026-08-14-travel-speed-and-coverage.md)
    — the current state, every verified number, and nine pitfalls.
-2. [`progress/2026-08-14-fused-patrol-and-sfm-overlap.md`](progress/2026-08-14-fused-patrol-and-sfm-overlap.md)
+2. [`progress/2026-08-14-fused-patrol-and-sfm-overlap.md`](../progress/2026-08-14-fused-patrol-and-sfm-overlap.md)
    — why the capture policy has the shape it does, and the scale-anchoring work.
-3. [`progress/2026-08-14-camera-modes-exposure-and-preflight-fix.md`](progress/2026-08-14-camera-modes-exposure-and-preflight-fix.md)
+3. [`progress/2026-08-14-camera-modes-exposure-and-preflight-fix.md`](../progress/2026-08-14-camera-modes-exposure-and-preflight-fix.md)
    — camera configuration, the exposure sweep, and the preflight decoding fix.
-4. [`adr/0002-visual-sfm-mapping-route.md`](adr/0002-visual-sfm-mapping-route.md)
+4. [`adr/0002-visual-sfm-mapping-route.md`](../adr/0002-visual-sfm-mapping-route.md)
    — the route decision: photograph, reconstruct offline, anchor with a known
    target rather than measuring the robot.
-5. [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [CONVENTIONS.md](../CONVENTIONS.md).
+5. [AGENTS.md](../../AGENTS.md), [CLAUDE.md](../../CLAUDE.md), [CONVENTIONS.md](../../CONVENTIONS.md).
 
 `vendor/` is read-only. Motor-moving scripts run only with an operator beside the
 car able to cut power. Do not commit or push unless asked.
@@ -32,14 +32,14 @@ the Pi is the safe way to level it.
 
 | Thing | State |
 |---|---|
-| Preflight ([`14`](../examples/14_all_sensors_preflight_check.py)) | 5/5 pass; power reads live bits only |
+| Preflight ([`14`](../../examples/14_all_sensors_preflight_check.py)) | 5/5 pass; power reads live bits only |
 | Camera mode | One config does inference **and** 2028x1520 stills; 0.05 s per capture |
 | Detection + fusion (`carbot.vision_avoid`) | Verified on hardware; labels come from the network, never a local table |
 | Frame quality (`carbot.frame_quality`) | Per-tile keypoints; `repeatable_keypoints` is the pair metric |
 | Spin rate | 53.5 deg/s at speed 200, dead time ~0, direction verified 14/14 |
 | Travel speed | 0.117 m/s at speed 200, 0.166 at speed 400; reverse within 5% of forward |
-| Patrol ([`22`](../examples/22_cam_sonar_patrol_capture.py)) | 29/30 registered in one model, 0.48 m coverage over 30 frames |
-| Scale anchoring ([`anchor_sfm_scale.py`](../scripts/anchor_sfm_scale.py)) | 0.0510 m/unit, 8.2% spread, cross-validated to 4% |
+| Patrol ([`22`](../../examples/22_cam_sonar_patrol_capture.py)) | 29/30 registered in one model, 0.48 m coverage over 30 frames |
+| Scale anchoring ([`anchor_sfm_scale.py`](../../scripts/anchor_sfm_scale.py)) | 0.0510 m/unit, 8.2% spread, cross-validated to 4% |
 
 ## The Next Task
 
@@ -89,12 +89,12 @@ and where the breaks sit tells you which manoeuvre caused them.
 
 ## Known Hazards
 
-Beyond the ones in [CLAUDE.md](../CLAUDE.md):
+Beyond the ones in [CLAUDE.md](../../CLAUDE.md):
 
 - **`--speed` and `--spin-speed` are separate on purpose.** 53.5 deg/s was
   calibrated at speed 200. Raising the turn speed invalidates every commanded
   angle, and nothing will warn you. Re-measure with
-  [`23_cam_spin_rate_check.py`](../examples/23_cam_spin_rate_check.py) if you change it.
+  [`23_cam_spin_rate_check.py`](../../examples/23_cam_spin_rate_check.py) if you change it.
 - **Keep `--min-standoff-cm` at or below `--obstacle-cm`.** A higher standoff
   opens a band where the car may neither photograph nor is required to move.
 - **The SSD model's labels are its own 90-entry COCO-91 list.** The common

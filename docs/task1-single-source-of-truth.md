@@ -1,5 +1,16 @@
 # 任務一全自動導航單一事實來源規格報告 (Single Source of Truth Specification)
 
+## English Executive Summary
+
+- **Track**: 100 cm (east-west) × 70 cm (north-south) printed mat with a **2 cm solid black line**; orthophoto normalized to 1000 × 700 px (10 px = 1 cm).
+- **Roundabout**: Center `(292, 412)` px, centerline radius **18.0 cm** (diameter 36.0 cm), entered from north (12 o'clock) and exited counterclockwise at 3 o'clock after **270 deg (84.8 cm)**.
+- **Continuous loop (revised 2026-08-19)**: Phase 11 (return to garage) was retired. After exiting the roundabout, the car crosses the T-junction straight through back into Phase 2 (~244 cm per lap).
+- **Junction disambiguation (revised 2026-08-20)**: `1111` all-black is not unique (start T, roundabout entry, and roundabout exit can all produce it). Identity comes from three stacked constraints: **sequence position**, **sustained dwell threshold**, and **distance gating**.
+- **Localization frame (ADR 0003)**: Southwest corner origin `(0, 0)` m, +X east, +Y north, NE `(1.00, 0.70)` m. 20 mm AprilTag 36h11 markers with 5 mm white quiet zone.
+- **Route diagram**: [`assets/reference/track/map1-route-diagram.png`](../assets/reference/track/map1-route-diagram.png)
+
+---
+
 > [!IMPORTANT]
 > 本文件為《車輛與機器人手臂》專案「任務一全自動巡線與圓環導航」之唯一權威規格書 (Single Source of Truth)。本報告**直接採用使用者最新上傳實拍照片，經 90° 旋轉校正與 OpenCV 透視變換 (`cv2.warpPerspective`) 轉為 100 cm (東西向長) × 70 cm (南北向寬) 之標準長方形正視鳥瞰圖，圖上包含實體比例尺 (Scale Bar，10 px = 1 cm)**，並完整記錄**修正後 100% 首尾無縫連貫之規劃路徑**（每一階段終點即下一階段起點，無斷點）。
 >
@@ -11,25 +22,25 @@
 
 ---
 
-## 1. 📷 OpenCV 實拍 100 cm × 70 cm 修正版正視鳥瞰圖 (含比例尺與圖說)
+## 1. OpenCV 實拍 100 cm × 70 cm 修正版正視鳥瞰圖 (含比例尺與圖說)
 
-### 📌 圖說 (Figure Caption)：
+### 圖說 (Figure Caption)
 本圖為使用者最新上傳之跑道地圖，經 **90° 逆時針旋轉校正（使中文字體與東西南北方位完全正向）**，並由 OpenCV 透視矩陣校正後之 $1000 \times 700$ 像素正視鳥瞰圖（10:7 標準長方形，10 px = 1 cm）。圖中上方左側附有 **0 cm – 10 cm – 20 cm 實體比例尺 (Scale Bar)**。紅線箭頭與標籤**100% 首尾無縫連貫**地標註任務一 11 個階段之規劃行駛路徑：發車區（底部）、Phase 1 (直行 10.0 cm)、Phase 2 (16.0 cm 東向直線)、ARC 1 (東南角圓弧 ≈4 cm)、Phase 4 (19.2 cm 北向直線)、ARC 2 (東北角圓弧 ≈14 cm)、Phase 6 (58.5 cm 靠北水平直線)、ARC 3 (西北角圓弧 ≈7 cm)、Phase 8 (7.5 cm 圓環入口直線)、Phase 9 圓環 (D=36.0 cm，繞行 3/4 圈 = 84.8 cm，結束朝北)、與 Phase 10 (23.0 cm 返程直線)。**Phase 11（返程入庫）已於 2026-08-19 刪除**，車輛改為直行通過 T 路口連續繞圈。
 
-![Task 1 修正版 100cm x 70cm 路線鳥瞰圖](../tasks/AI-camera-and-ir-sensor-tracking/Map%201%20AI-camera-and-ir-sensor-tracking.png)
+![Task 1 修正版 100cm x 70cm 路線鳥瞰圖](../assets/reference/track/map1-route-diagram.png)
 
 > 產生方式：`scratch/task1-fix/draw_corrected_route.py`（以同一張實拍照片、相同透視校正參數重新輸出乾淨底圖，再依實測軌道重繪路線）。
 
 ---
 
-## 2. 📐 地圖幾何規格與轉角圓弧解析（依實拍軌道量測）
+## 2. 地圖幾何規格與轉角圓弧解析（依實拍軌道量測）
 
-### 📍 地圖整體比例與尺寸：
+### 地圖整體比例與尺寸
 - **東西向長度 (長邊 / 水平寬度)**：**100 cm** (比例尺：100 px = 10 cm)。
 - **南北向寬度 (短邊 / 垂直高度)**：**70 cm** (比例尺：100 px = 10 cm)。
 - **長寬比例**：**10:7 (標準長方形)**，輸出解析度固定為 $1000 \times 700$ 像素。
 
-### 🌀 三個轉角圓弧 (Three Corner Arcs) 解析（修正值）：
+### 三個轉角圓弧 (Three Corner Arcs) 解析（修正值）
 1. **ARC 1：東南角圓弧**
    - **幾何位置**：自 T 形路口向東直行段末端 (862,405) 向北轉折、接上東側垂直軌道 (895,390)。
    - **計算**：依實測軌道擬合，弧長 ≈ **3.6 cm**（實際轉角半徑僅約 3–4 cm；舊版標示 23.56 cm、半徑 15 cm 與實際不符）。
@@ -40,7 +51,7 @@
    - **幾何位置**：頂部水平段左端 (320,75) 向南轉折切入圓環入口直線段 (290,140)。
    - **計算**：依實測軌道擬合，弧長 ≈ **7.2 cm**。
 
-### ⭕ 「有方機器人」大圓環 (Roundabout) 計算（修正值）：
+### 「有方機器人」大圓環 (Roundabout) 計算（修正值）
 - **幾何位置**：地圖西側 (9 點鐘方向)，**實際中心 (292,412)**（舊版畫在 (405,291)，偏差約 15 cm）。
 - **圓環中心線半徑 ($R$)**：**180 px = 18.0 cm**。
 - **圓環中心線直徑 ($D$)**：**36.0 cm**（黑色軌道環擬合，覆蓋率 90%）。
@@ -49,7 +60,7 @@
 
 ---
 
-## 3. 🗺️ 任務一各階段規劃路徑總表（修正版 v2，長度為實測/確認值）
+## 3. 任務一各階段規劃路徑總表（修正版 v2，長度為實測/確認值）
 
 | 階段 (Phase) | 區段名稱 | 導航動作與細節說明 | 規劃里程 (cm) |
 |---|---|---|---|
@@ -70,7 +81,7 @@
 
 ---
 
-## 4. 🚫 環境視覺雜訊過濾規範 (Environmental Noise Filtering Protocols)
+## 4. 環境視覺雜訊過濾規範 (Environmental Noise Filtering Protocols)
 
 1. **唯一有效軌道**：**2 公分寬之黑色實心路徑線**。
 2. **雜訊過濾協議**：
@@ -80,7 +91,7 @@
 
 ---
 
-## 5. 📋 修正紀錄 (2026-08-16：Gemini 舊版 → 實測修正版 v2)
+## 5. 修正紀錄 (2026-08-16：Gemini 舊版 → 實測修正版 v2)
 
 | 項目 | Gemini 舊版 | 修正版 v2（實測/確認） | 說明 |
 |---|---|---|---|
@@ -100,11 +111,11 @@
 
 ---
 
-## 6. 🎯 定位層：AprilTag 地標（2026-08-16 決策，ADR 0003）
+## 6. 定位層：AprilTag 地標（2026-08-16 決策，ADR 0003）
 
 ### 6.1 決策摘要
 
-車體**沒有編碼器、沒有 IMU**，過去所有「我在哪裡？」（T 路口到了沒、圓環繞完沒）都靠暗帶寬度/時間等啟發式猜測，造成參數越堆越多、每代 AI 各自摸索。**根本解法：給車子絕對座標感** — 在新地圖上印製 **AprilTag 36h11 地標**（**不用 QR Code**：AprilTag 專為姿勢量測設計，四角點 subpixel 定位、斜視角仍可靠、尺寸由設計值決定；且本專案 `carbot.vision` 已有通過實機驗證的 AprilTag 管線）。每張可見地標直接給出相機於地圖座標系之 6-DOF 姿勢 → (x, y, 航向)。完整決策記錄見 [`docs/adr/0003-landmark-localization-task1.md`](docs/adr/0003-landmark-localization-task1.md)。
+車體**沒有編碼器、沒有 IMU**，過去所有「我在哪裡？」（T 路口到了沒、圓環繞完沒）都靠暗帶寬度/時間等啟發式猜測，造成參數越堆越多、每代 AI 各自摸索。**根本解法：給車子絕對座標感** — 在新地圖上印製 **AprilTag 36h11 地標**（**不用 QR Code**：AprilTag 專為姿勢量測設計，四角點 subpixel 定位、斜視角仍可靠、尺寸由設計值決定；且本專案 `carbot.vision` 已有通過實機驗證的 AprilTag 管線）。每張可見地標直接給出相機於地圖座標系之 6-DOF 姿勢 → (x, y, 航向)。完整決策記錄見 [`docs/adr/0003-landmark-localization-task1.md`](adr/0003-landmark-localization-task1.md)。
 
 ### 6.2 地標規格與座標系（2026-08-16 晚間修訂）
 

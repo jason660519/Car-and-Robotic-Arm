@@ -2,19 +2,19 @@
 
 > **Later same-day update:** camera calibration and a fixed-wall AprilTag + ChArUco room anchor
 > are now verified. Read
-> [`docs/progress/2026-08-14-vision-room-anchor.md`](progress/2026-08-14-vision-room-anchor.md)
+> [`docs/progress/2026-08-14-vision-room-anchor.md`](../progress/2026-08-14-vision-room-anchor.md)
 > before continuing.
 >
 > **Gate A status (2026-08-14):** the spin timing and angle-conversion defects below are **fixed**
 > (commits `3359cd6`..`efb5347`); see
-> [`docs/progress/2026-08-14-gate-a-software-static-camera.md`](progress/2026-08-14-gate-a-software-static-camera.md)
+> [`docs/progress/2026-08-14-gate-a-software-static-camera.md`](../progress/2026-08-14-gate-a-software-static-camera.md)
 > before running `examples/10_sonar_motion_calibrate.py` / `examples/11_sonar_explore_mapping.py`. Both
 > scripts now confirm with the operator before constructing `Car()`; run
 > `examples/14_all_sensors_preflight_check.py` before any motion test.
 
 This document is a handoff for the next engineer continuing this project. It summarises what is
 built, what is verified, what failed, and where the open decisions are. Read
-[`docs/progress/2026-08-14-sensors-and-ai-camera.md`](progress/2026-08-14-sensors-and-ai-camera.md)
+[`docs/progress/2026-08-14-sensors-and-ai-camera.md`](../progress/2026-08-14-sensors-and-ai-camera.md)
 for the day-by-day evidence behind these conclusions.
 
 ---

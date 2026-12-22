@@ -14,12 +14,12 @@ the motion-to-map integration is not.
 
 Read these files before editing or running hardware:
 
-1. [AGENTS.md](../AGENTS.md)
-2. [CONVENTIONS.md](../CONVENTIONS.md)
-3. [Vision room-anchor progress](progress/2026-08-14-vision-room-anchor.md)
+1. [AGENTS.md](../../AGENTS.md)
+2. [CONVENTIONS.md](../../CONVENTIONS.md)
+3. [Vision room-anchor progress](../progress/2026-08-14-vision-room-anchor.md)
 4. [Earlier room-mapping handoff](handoff-2026-08-14-room-mapping.md)
-5. [NeZha I2C protocol](hardware/nezha-i2c-protocol.md)
-6. [Raspberry Pi first-run procedure](setup/raspberry-pi-first-run.md)
+5. [NeZha I2C protocol](../hardware/nezha-i2c-protocol.md)
+6. [Raspberry Pi first-run procedure](../setup/raspberry-pi-first-run.md)
 
 `vendor/` is read-only. Motor-moving programs may run only while an operator is physically beside
 the robot and can cut power immediately.

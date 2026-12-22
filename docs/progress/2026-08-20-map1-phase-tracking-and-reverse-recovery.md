@@ -45,7 +45,7 @@ after discussion resolved its open questions. Continues
 **`examples/39_map1_ir_line_follow.py`**: exposes the three new policy fields as CLI flags,
 and reports off-track reverse-replay entries in the run summary.
 
-**Map**: [`tasks/AI-camera-and-ir-sensor-tracking/Map 1 AI-camera-and-ir-sensor-tracking.png`](../../tasks/AI-camera-and-ir-sensor-tracking/Map%201%20AI-camera-and-ir-sensor-tracking.png)
+**Map**: [`assets/reference/track/map1-route-diagram.png`](../../assets/reference/track/map1-route-diagram.png)
 relabelled with the re-measured Phase 2/4/6/10 and ARC 1/2/3 lengths.
 
 ## Not yet real-hardware verified

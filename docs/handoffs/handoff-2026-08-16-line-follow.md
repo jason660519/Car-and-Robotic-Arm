@@ -1,15 +1,15 @@
 # Handoff — 2026-08-16 (afternoon) Line-follow: pass to next engineer
 
 > **Read first**: work log
-> [`docs/progress/2026-08-16-line-follow.md`](progress/2026-08-16-line-follow.md)
+> [`docs/progress/2026-08-16-line-follow.md`](../progress/2026-08-16-line-follow.md)
 > (read the whole thing, especially "Afternoon session" — the morning section
 > at the top is now stale) and
-> [`docs/progress/2026-08-15-line-follow.md`](progress/2026-08-15-line-follow.md)
-> for deeper history · camera [`docs/hardware/ai-camera.md`](hardware/ai-camera.md)
-> · NeZha [`docs/hardware/nezha-i2c-protocol.md`](hardware/nezha-i2c-protocol.md)
-> · bring-up [`docs/setup/raspberry-pi-first-run.md`](setup/raspberry-pi-first-run.md)
-> · SSH [`docs/setup/mac-to-raspberry-pi-access.md`](setup/mac-to-raspberry-pi-access.md)
-> · rules [`CLAUDE.md`](../CLAUDE.md) / [`CONVENTIONS.md`](../CONVENTIONS.md).
+> [`docs/progress/2026-08-15-line-follow.md`](../progress/2026-08-15-line-follow.md)
+> for deeper history · camera [`docs/hardware/ai-camera.md`](../hardware/ai-camera.md)
+> · NeZha [`docs/hardware/nezha-i2c-protocol.md`](../hardware/nezha-i2c-protocol.md)
+> · bring-up [`docs/setup/raspberry-pi-first-run.md`](../setup/raspberry-pi-first-run.md)
+> · SSH [`docs/setup/mac-to-raspberry-pi-access.md`](../setup/mac-to-raspberry-pi-access.md)
+> · rules [`CLAUDE.md`](../../CLAUDE.md) / [`CONVENTIONS.md`](../../CONVENTIONS.md).
 
 **Supersedes** the morning version of this same file. That version's headline
 — "closed-loop still fails", root cause "perspective line-follow on a

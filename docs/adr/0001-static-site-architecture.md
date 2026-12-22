@@ -1,6 +1,6 @@
 # ADR 0001: Frontend Architecture for the Project Website
 
-- **Status**: adopted, phases 0-2 completed
+- **Status**: adopted, phases 0-3 active (default locale updated to English in 2026-12)
 - **Date**: 2026-07-30
 
 ## Context
@@ -75,7 +75,7 @@ Use **Astro**, introduced in phases so each stage can be reviewed independently.
 | 0 | Repair existing pages and normalize asset paths | Complete |
 | 1 | Extract shared data into bilingual source files | Complete |
 | 2 | Migrate to Astro layouts and components | Complete |
-| 3 | Enable GitHub Actions deployment | Workflow prepared, still manual |
+| 3 | Enable GitHub Actions deployment | Auto-deploy on `main` enabled (requires GitHub Pages Source = GitHub Actions) |
 
 ### What Phase 2 Changed
 
@@ -83,7 +83,9 @@ Use **Astro**, introduced in phases so each stage can be reviewed independently.
 - `assets/` remains in place. Images are loaded through root-relative `import.meta.glob` usage in
   `site/src/lib/images.ts`, so asset naming rules do not need to change.
 - Shared design tokens were consolidated into `site/src/styles/tokens.css`.
-- Routing is split between the default locale at `/` and English pages under `/en/`.
+- Routing serves English as the default locale at `/` and Traditional Chinese under `/zh/`
+  (updated from the initial `zh`-default layout for global portfolio accessibility; see
+  `astro.config.mjs`).
 - Cards are statically rendered by Astro and detailed content is stored in HTML templates that are
   cloned into modals on the client side.
 
@@ -95,10 +97,10 @@ image size from roughly 356kB to 155kB.
 
 ### Current Status of Phase 3
 
-`.github/workflows/deploy-pages.yml` already exists and has been validated. It remains manual-only
-for now because the GitHub Pages source setting has not yet been switched to "GitHub Actions" in
-repository settings. Enabling automatic pushes before that switch would only produce predictable
-deployment failures.
+`.github/workflows/deploy-pages.yml` runs on pushes to `main` touching website/asset paths as well
+as `workflow_dispatch`, and verifies inventory data (`scripts/check_inventory_data.py`) and
+production builds (`npm run build`) before deploying. Ensure the
+GitHub repository setting `Settings -> Pages -> Source` is set to **GitHub Actions**.
 
 ### Removed Artifacts
 
